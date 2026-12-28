@@ -44,6 +44,16 @@ export function popBonus(text) {
   ], 900);
 }
 
+export function showCity({ name, tagline }, choice) {
+  $('cityPicker').hidden = !choice;
+  $('cityName').textContent = name;
+  $('cityNote').textContent = tagline;
+}
+
+export function showSubtitle(text) {
+  $('sub').textContent = text;
+}
+
 export function showPicker({ name, note, button, disabled }) {
   $('runner').textContent = name;
   $('note').textContent = note;
@@ -62,6 +72,7 @@ export function showBalance(coins) {
 
 export function showMenu({ title, subtitle, stats, button, picking }) {
   $('picker').hidden = !picking;
+  $('cityPicker').classList.toggle('away', !picking);
   $('home').hidden = picking;
   $('play').disabled = false;
   drawLogo($('title'), title);

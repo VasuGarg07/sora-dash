@@ -14,8 +14,10 @@ const road = (crossing, lanterns) => (g) => {
 
 export default {
   subtitle: 'TOKYO ENDLESS RUN',
-  name: 'TOKYO',
-  petal: '#ffc4da',
+  weathers: [
+    { odds: 4, kind: 'petals', color: '#ffc4da' },
+    { odds: 1, kind: 'rain', color: '#cfdcf0', wet: 1, mood: { overcast: 0.65, sun: 0.45, ambient: 1.15, lamps: 0.6, fogFar: 120 } },
+  ],
   paintHorizon,
   roads: [road(false, false), road(false, true), road(true, false)],
   districts,

@@ -55,10 +55,9 @@ function beach(g, side) {
 }
 
 export default {
-  name: 'OKINAWA',
   subtitle: 'OKINAWA SEA BREEZE',
-  sea: true,
-  petal: '#ff9fb4',
+  sea: { shallow: '#44d4ce', deep: '#007cad' },
+  weathers: [{ odds: 1, kind: 'petals', color: '#ff9fb4', count: 80 }],
   paintHorizon,
   roads: [road(false), road(false), road(true)],
   districts: [{ name: 'coast', wet: 0.12, buildSide: (g, side) => (side < 0 ? town : beach)(g, side) }],

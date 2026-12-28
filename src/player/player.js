@@ -3,7 +3,7 @@ import { scene } from '../core/view.js';
 import { sounds } from '../audio/sounds.js';
 import { anime } from '../world/anime.js';
 import { dust, sparks } from '../world/effects.js';
-import { kickPetals } from '../world/environment.js';
+import { kickPetals } from '../world/weather.js';
 import { loadAvatar } from './avatar.js';
 import { animate } from './animate.js';
 import { LANE } from '../config.js';

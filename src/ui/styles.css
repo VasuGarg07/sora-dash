@@ -13,7 +13,7 @@ canvas { display: block }
 body canvas.sakuga-fx { z-index: 0 }
 #hud, #powers, #gauge, #bonus, #banner, #menu { z-index: 1 }
 svg { display: block; width: 1.25em; height: 1.25em }
-#play, #banner, #bonus, #gauge > span, #stats dd, .plate span, #picker strong, h1 { font-family: var(--display); font-weight: 400 }
+#play, #banner, #bonus, #gauge > span, #stats dd, .plate span, .picker strong, h1 { font-family: var(--display); font-weight: 400 }
 
 .plate { position: relative; display: flex; align-items: center; gap: calc(9 * var(--u)); height: calc(52 * var(--u)); padding: 0 calc(20 * var(--u)) 0 calc(24 * var(--u)); font-size: calc(27 * var(--u)); isolation: isolate; text-shadow: 0 calc(3 * var(--u)) 0 rgba(12, 4, 44, .65) }
 .plate::before { content: ''; position: absolute; inset: 0; z-index: -1; transform: skewX(-9deg); border-radius: calc(13 * var(--u)); background: linear-gradient(90deg, var(--accent, var(--red)) calc(9 * var(--u)), transparent 0), var(--panel); box-shadow: var(--panel-edge), 0 calc(8 * var(--u)) 0 calc(1 * var(--u)) #150a38, var(--drop) }
@@ -76,10 +76,20 @@ h1 span::after { background: linear-gradient(#fffdf0 22%, #ffe48a 45%, #ffc02e 4
 #stats dd { font-size: calc(28 * var(--u)); line-height: 1.1; text-shadow: 0 calc(3 * var(--u)) 0 rgba(12, 4, 44, .65) }
 
 footer { display: grid; justify-items: center; gap: calc(26 * var(--u)); margin-right: 3vw }
-#picker { display: flex; align-items: center; gap: calc(16 * var(--u)) }
-#picker > div { width: calc(216 * var(--u)); padding: calc(9 * var(--u)) calc(8 * var(--u)) calc(13 * var(--u)); text-align: center; border-radius: calc(18 * var(--u)); background: var(--panel); box-shadow: var(--panel-edge), 0 calc(8 * var(--u)) 0 calc(1 * var(--u)) #150a38, var(--drop) }
-#picker strong { display: block; font-size: calc(31 * var(--u)); line-height: 1.15; text-shadow: 0 calc(3 * var(--u)) 0 rgba(12, 4, 44, .65) }
-#picker small { display: block; min-height: 1.3em; font-size: calc(14 * var(--u)); color: var(--pink) }
+.picker { display: flex; align-items: center; gap: calc(16 * var(--u)) }
+.picker > div { width: calc(216 * var(--u)); padding: calc(9 * var(--u)) calc(8 * var(--u)) calc(13 * var(--u)); text-align: center; border-radius: calc(18 * var(--u)); background: var(--panel); box-shadow: var(--panel-edge), 0 calc(8 * var(--u)) 0 calc(1 * var(--u)) #150a38, var(--drop) }
+.picker strong { display: block; font-size: calc(31 * var(--u)); line-height: 1.15; text-shadow: 0 calc(3 * var(--u)) 0 rgba(12, 4, 44, .65) }
+.picker small { display: block; min-height: 1.3em; font-size: calc(14 * var(--u)); color: var(--pink) }
+#cityPicker { --panel: linear-gradient(#ff9a52, #e8502f 50%, #b52c3a); margin-bottom: calc(-10 * var(--u)) }
+#cityPicker small { color: #ffe9c4 }
+#cityPicker .round { width: calc(44 * var(--u)); height: calc(44 * var(--u)) }
+#cityPicker > div { padding: calc(5 * var(--u)) calc(8 * var(--u)) calc(9 * var(--u)) }
+#cityPicker strong { font-size: calc(26 * var(--u)) }
+.away { display: none !important }
+#travel { position: fixed; inset: 0; z-index: 2; display: grid; place-content: center; text-align: center; opacity: 0; pointer-events: none; background: radial-gradient(#5b3aa8, #1d1440 75%); transition: opacity .3s }
+#travel.on { opacity: 1; pointer-events: auto }
+#travel small { font-size: calc(17 * var(--u)); letter-spacing: .16em; color: var(--pink) }
+#travel strong { font: 400 calc(84 * var(--u)) / 1.1 var(--display); -webkit-text-stroke: calc(12 * var(--u)) var(--ink); paint-order: stroke fill; filter: drop-shadow(0 calc(6 * var(--u)) 0 var(--red)) }
 #play { --lip: 12; position: relative; overflow: hidden; min-width: calc(286 * var(--u)); padding: calc(15 * var(--u)) calc(34 * var(--u)) calc(19 * var(--u)); font-size: calc(48 * var(--u)); line-height: 1.1; color: #fff; -webkit-text-stroke: calc(8 * var(--u)) #7a3200; paint-order: stroke fill; border-radius: calc(26 * var(--u)); background: linear-gradient(#ffe877, #ffc62e 46%, #ff9d1c 52%, #ff8410); box-shadow: inset 0 calc(4 * var(--u)) 0 #fff6c2, inset 0 calc(-6 * var(--u)) 0 rgba(170, 60, 0, .38), 0 0 0 calc(4 * var(--u)) var(--ink), 0 calc(var(--lip) * var(--u)) 0 calc(4 * var(--u)) #a24a00, 0 calc((var(--lip) + 4) * var(--u)) 0 calc(4 * var(--u)) var(--ink), 0 calc(24 * var(--u)) calc(26 * var(--u)) rgba(14, 6, 44, .55) }
 #play::before { content: ''; position: absolute; inset: calc(7 * var(--u)) calc(14 * var(--u)) 56%; border-radius: calc(16 * var(--u)); background: linear-gradient(rgba(255, 255, 255, .75), rgba(255, 255, 255, .12)) }
 #play::after { content: ''; position: absolute; inset: 0 auto 0 -40%; width: 22%; transform: skewX(-20deg); background: rgba(255, 255, 255, .55); animation: shine 3.2s ease-in infinite }

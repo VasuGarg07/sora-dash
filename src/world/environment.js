@@ -5,7 +5,7 @@ import { dimRooms } from '../art/surfaces.js';
 import { showSky } from './sky.js';
 import { tickClock, light } from './clock.js';
 import { dimLamps } from '../art/shapes.js';
-import { rand } from '../art/random.js';
+import { shadeWeather } from './weather.js';
 
 scene.fog = new THREE.Fog('#000000', 40, 150);
 scene.background = new THREE.Color();
@@ -26,32 +26,34 @@ export const lightingReady = new HDRLoader().loadAsync(`${import.meta.env.BASE_U
 });
 
 
-function petalShape() {
-  const outline = new THREE.Shape();
-  outline.moveTo(0, -0.085);
-  outline.bezierCurveTo(0.075, -0.05, 0.075, 0.05, 0.022, 0.085);
-  outline.lineTo(0, 0.062);
-  outline.lineTo(-0.022, 0.085);
-  outline.bezierCurveTo(-0.075, 0.05, -0.075, -0.05, 0, -0.085);
-  const shape = new THREE.ShapeGeometry(outline, 7), { position } = shape.attributes;
-  for (let i = 0; i < position.count; i++) position.setZ(i, position.getX(i) ** 2 * 7);
-  return shape;
+let mood = {};
+const grey = new THREE.Color(), GREYED = ['skyTop', 'skyMid', 'skyLow', 'horizon', 'cloudLit', 'cloudShade', 'cloudRim', 'fog', 'tint', 'sun'];
+
+function applyMood() {
+  const { overcast = 0, sun: sunny = 1, ambient: soft = 1, sky = 1, lamps = 0, fog, fogAmount = 0.5, fogNear = 40, fogFar = 150 } = mood;
+  for (const key of GREYED) {
+    const { r, g, b } = light[key], level = r * 0.3 + g * 0.55 + b * 0.15;
+    light[key].lerp(grey.setRGB(level * 0.86, level * 0.95, level * 1.08), overcast);
+  }
+  if (fog) light.fog.lerp(grey.set(fog).multiplyScalar(Math.min(1, 0.15 + light.sunPower / 2.2)), fogAmount);
+  light.sunPower *= sunny;
+  light.ambientPower *= soft;
+  light.skyPower *= sky;
+  light.stars *= 1 - overcast;
+  light.lamps = Math.max(light.lamps, lamps);
+  light.indoors = Math.max(light.indoors, lamps);
+  if (overcast > 0.6) light.sunHeight = light.moonHeight = -40;
+  scene.fog.near = fogNear;
+  scene.fog.far = fogFar;
 }
 
-const COUNT = 320, AREA = { x: 26, y: 11, z: 40 };
-const petals = new THREE.InstancedMesh(
-  petalShape(),
-  new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), COUNT);
-petals.frustumCulled = false;
-scene.add(petals);
-const drops = Array.from({ length: COUNT }, () => ({
-  x: rand(-13, 13), y: rand(0, AREA.y), z: rand(-34, 6), spin: rand(1, 4), phase: rand(0, 6), vx: 0, vy: 0, vz: 0,
-}));
-
-let time = 0;
+export function setMood(next = {}) {
+  mood = next;
+}
 
 export function lightWorld(stage, dt) {
   tickClock(dt);
+  applyMood();
   showSky(stage, dt);
   scene.fog.color.copy(light.fog);
   scene.background.copy(light.skyTop);
@@ -61,47 +63,8 @@ export function lightWorld(stage, dt) {
   scene.environmentIntensity = light.skyPower;
   sun.intensity = light.sunPower;
   ambient.intensity = light.ambientPower;
-  petals.material.color.set(stage.petal).multiplyScalar(0.45 + 0.55 * Math.min(1, light.sunPower / 1.7));
+  shadeWeather();
   dimLamps(light.lamps);
   dimRooms(light.indoors);
 }
 
-const dummy = new THREE.Object3D();
-export function kickPetals({ x, y, z }, count) {
-  for (let i = 0; i < count; i++) {
-    const d = drops[Math.floor(rand(0, COUNT))];
-    Object.assign(d, { x: x + rand(-0.9, 0.9), y: y + rand(0.05, 0.3), z: z + rand(-0.6, 0.6), vx: rand(-1.8, 1.8), vy: rand(1.5, 3.6), vz: rand(-1, 1.5) });
-  }
-}
-
-function pushByRunner(d, runner, dt, move) {
-  const dx = d.x - runner.x, dz = d.z - runner.z, dy = d.y - runner.y;
-  if (Math.abs(dx) > 1.4 || dz < -1 || dz > 2.2 || dy > 2.8 || dy < -0.3) return;
-  const pull = (1 - Math.abs(dx) / 1.4) * Math.min(1, move / dt / 16) * dt;
-  d.vx += (Math.sign(dx) * 16 - dz * Math.sign(dx) * 11) * pull;
-  d.vy += (13 - dy * 4) * pull;
-  d.vz -= 14 * pull;
-}
-
-export function driftPetals(dt, move, runner) {
-  if (!dt) return;
-  time += dt;
-  const calm = Math.exp(-2.2 * dt);
-  drops.forEach((d, i) => {
-    if (runner) pushByRunner(d, runner, dt, move);
-    d.vx *= calm;
-    d.vy *= calm;
-    d.vz *= calm;
-    d.y += dt * (d.vy - 0.9);
-    d.x += dt * (d.vx + 0.7 + Math.sin(time + d.phase) * 0.8);
-    d.z += move + dt * d.vz;
-    if (d.y < 0) d.y += AREA.y;
-    if (d.x > 13) d.x -= AREA.x;
-    if (d.z > 2.6) d.z -= AREA.z;
-    dummy.position.set(d.x, d.y, d.z);
-    dummy.rotation.set(time * d.spin, d.phase + time, time * d.spin * 0.6);
-    dummy.updateMatrix();
-    petals.setMatrixAt(i, dummy.matrix);
-  });
-  petals.instanceMatrix.needsUpdate = true;
-}

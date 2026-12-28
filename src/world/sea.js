@@ -20,6 +20,7 @@ waves.forEach((wave) => (wave.a *= HEIGHT / energy));
 
 const uniforms = {
   time: { value: 0 }, travelled: { value: 0 }, spectrum: { value: 1 },
+  shallow: { value: new THREE.Color() }, deepWater: { value: new THREE.Color() },
   waveShape: { value: waves.map(({ x, z, k, a }) => new THREE.Vector4(x * k, z * k, a, k)) },
   waveTime: { value: waves.map(({ w, phase }) => new THREE.Vector2(w, phase)) },
   fogColor: { value: new THREE.Color() }, skyHigh: { value: light.skyTop }, skyLow: { value: light.skyLow }, daylight: { value: 1 }, sun: { value: new THREE.Vector3(-0.05, 0.32, -1).normalize() },
@@ -62,7 +63,7 @@ const material = new THREE.ShaderMaterial({
     }`,
   fragmentShader: `
     ${swell}
-    uniform vec3 fogColor, sun, skyHigh, skyLow;
+    uniform vec3 shallow, deepWater, fogColor, sun, skyHigh, skyLow;
     uniform float daylight;
     varying vec3 at;
     varying vec2 ground;
@@ -88,7 +89,7 @@ const material = new THREE.ShaderMaterial({
       vec3 mirror = reflect(-eye, normal);
       vec3 sky = mix(skyLow, skyHigh, clamp(mirror.y * 1.5, 0.0, 1.0));
       float deep = smoothstep(11.0, 40.0, ground.x + noise(ground * 0.07) * 14.0);
-      vec3 water = mix(vec3(0.06, 0.66, 0.62), vec3(0.0, 0.2, 0.42), deep);
+      vec3 water = mix(shallow, deepWater, deep);
       water += vec3(0.02, 0.22, 0.18) * max(0.0, at.y - ${LEVEL.toFixed(2)}) * 1.2;
       water *= daylight;
       vec3 color = mix(water, sky, min(0.6, graze));
@@ -118,9 +119,11 @@ surface.frustumCulled = false;
 surface.visible = false;
 scene.add(surface);
 
-export function updateSea(dt, travelled, visible) {
-  surface.visible = !!visible;
-  if (!visible) return;
+export function updateSea(dt, travelled, sea) {
+  surface.visible = !!sea;
+  if (!sea) return;
+  uniforms.shallow.value.set(sea.shallow ?? '#44d4ce');
+  uniforms.deepWater.value.set(sea.deep ?? '#007cad');
   uniforms.time.value += dt;
   uniforms.travelled.value = travelled;
   uniforms.fogColor.value.copy(scene.fog.color);

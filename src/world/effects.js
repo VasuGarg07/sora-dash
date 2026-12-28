@@ -7,11 +7,14 @@ export function burst({ x, y, z }, tint, count = 10) {
     emit({ at: [x, y, z], velocity: [rand(-4, 4), rand(1, 6), rand(-4, 1)], life: rand(0.3, 0.6), size: rand(0.07, 0.15), tint, strength: 2.2, glow: 1, gravity: 9 });
 }
 
+let dustTint = '#a89a94';
+export const setDust = (tint = '#a89a94') => (dustTint = tint);
+
 export function dust({ x, y, z }, count, force = 1) {
   for (let i = 0; i < count; i++)
     emit({
       at: [x + rand(-0.2, 0.2), y + 0.08, z + rand(-0.1, 0.3)], velocity: [rand(-1.2, 1.2) * force, rand(0.3, 1.2) * force, rand(0, 1)],
-      life: rand(0.35, 0.8), size: rand(0.18, 0.4) * force, grow: 1.1, tint: '#a89a94', alpha: 0.42, drag: 2.5,
+      life: rand(0.35, 0.8), size: rand(0.18, 0.4) * force, grow: 1.1, tint: dustTint, alpha: 0.42, drag: 2.5,
     });
 }
 

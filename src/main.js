@@ -13,7 +13,7 @@ import { loadAvatar } from './player/avatar.js';
 import { roster } from './player/roster.js';
 import { chosenIndex } from './wallet.js';
 import { setUpApp, saveForOffline } from './pwa.js';
-import { openTitle, confirmMenu, browseRunner, handleAction, frame } from './game.js';
+import { openTitle, confirmMenu, browseRunner, browseCity, handleAction, frame } from './game.js';
 
 fillIcons();
 setUpApp();
@@ -22,6 +22,8 @@ onButton('play', confirmMenu);
 onButton('home', openTitle);
 onButton('previous', () => browseRunner(-1));
 onButton('next', () => browseRunner(1));
+onButton('cityBack', () => browseCity(-1));
+onButton('cityOn', () => browseCity(1));
 onButton('mute', () => handleAction('mute'));
 onButton('pause', () => handleAction('pause'));
 showMuted(restoreMute());

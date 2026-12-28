@@ -1,6 +1,7 @@
-import { START_SPEED, MAX_SPEED, ACCELERATION, STAGE_LENGTH, COIN_SCORE,
+import { START_SPEED, MAX_SPEED, ACCELERATION, COIN_SCORE,
   SLOW_MOTION, FEVER_SECONDS, FEVER_SPEED, NEAR_MISS_SCORE, SMASH_SCORE } from './config.js';
-import { stages } from './stages/index.js';
+import { cities, chosenCity, rememberCity, loadCity } from './stages/index.js';
+import { travel } from './ui/travel.js';
 import { render } from './core/view.js';
 import { showMenuCamera, followPlayer, shakeCamera } from './core/camera.js';
 import { updateSea } from './world/sea.js';
@@ -10,9 +11,10 @@ import { sounds } from './audio/sounds.js';
 import { playMusic, pauseMusic, resumeMusic, muffleMusic, quickenMusic, feverMusic } from './audio/music.js';
 import { toggleMute } from './audio/mute.js';
 import { celebrate } from './ui/celebrate.js';
-import { lightWorld, driftPetals, kickPetals } from './world/environment.js';
+import { lightWorld, setMood } from './world/environment.js';
+import { setWeather, driftWeather, kickPetals } from './world/weather.js';
 import { resetTrack, scrollTrack, animatePickups, thingsTouching, steamingCarts, districtHere, remove, smash } from './world/track.js';
-import { burst, dust, sparks, updateEffects } from './world/effects.js';
+import { burst, dust, sparks, setDust, updateEffects } from './world/effects.js';
 import { anime, pauseAnime } from './world/anime.js';
 import { powers, powerNames } from './powers.js';
 import * as player from './player/player.js';
@@ -25,6 +27,9 @@ let best = Number(localStorage.getItem('soraBest') || 0);
 let run;
 let browsing = chosenIndex();
 let freeze = 0;
+let cityIndex = chosenCity();
+let stage;
+let weather;
 
 const rush = () => (run.speed - START_SPEED) / (MAX_SPEED - START_SPEED);
 const score = () => Math.floor(run.points);
@@ -34,18 +39,31 @@ function earn(points) {
   run.points += points * (run.active.double ? 2 : 1);
 }
 
+function rollWeather() {
+  let roll = Math.random() * stage.weathers.reduce((sum, { odds }) => sum + odds, 0);
+  weather = stage.weathers.find(({ odds }) => (roll -= odds) < 0) ?? stage.weathers[0];
+  setWeather(weather);
+  setMood({ ...stage.mood, ...weather.mood });
+  setDust(stage.dust);
+}
+
+const wetness = () => weather.wet ?? run.district.wet ?? 0;
+
 function reset() {
-  run = { distance: 0, points: 0, active: noPowers(), speed: START_SPEED, coins: 0, tempo: 1, goalTempo: 1, fever: 0, auraIn: 0, safe: 0, stage: stages[0] };
+  run = { distance: 0, points: 0, active: noPowers(), speed: START_SPEED, coins: 0, tempo: 1, goalTempo: 1, fever: 0, auraIn: 0, safe: 0, stage };
+  rollWeather();
   resetTrack(run.stage, run.speed);
   run.district = districtHere();
-  wetRoad(run.district.wet, 1, 0);
+  wetRoad(wetness(), 1, 0);
   player.resetPlayer();
   player.setSuperJump(false);
 }
 
-export function openTitle() {
+export async function openTitle() {
+  stage = await loadCity(cities[cityIndex]);
   state = 'menu';
-  hud.showMenu({ title: 'SORA\nDASH', subtitle: stages[0].subtitle, stats: [], button: 'RUN!', picking: true });
+  hud.showCity(cities[cityIndex], cities.length > 1);
+  hud.showMenu({ title: 'SORA\nDASH', subtitle: stage.subtitle, stats: [], button: 'RUN!', picking: true });
   hud.showBest(best);
   reset();
   browsing = chosenIndex();
@@ -77,8 +95,21 @@ export function browseRunner(step) {
   showRunner();
 }
 
+export async function browseCity(step) {
+  if (state !== 'menu') return;
+  cityIndex = (cityIndex + step + cities.length) % cities.length;
+  const city = cities[cityIndex];
+  await travel(city.name, async () => {
+    stage = await loadCity(city);
+    rememberCity(city);
+    hud.showCity(city, true);
+    hud.showSubtitle(stage.subtitle);
+    reset();
+  });
+}
+
 export function confirmMenu() {
-  if (document.getElementById('play').disabled) return;
+  if (document.getElementById('play').disabled || document.getElementById('travel').classList.contains('on')) return;
   const runner = roster[browsing];
   if (state !== 'menu' || isOwned(runner)) return startRun();
   if (!unlock(runner)) return;
@@ -267,13 +298,6 @@ function enterSection({ tempo, label }) {
   sounds.speedUp();
 }
 
-function changeStage() {
-  const index = Math.floor(run.distance / STAGE_LENGTH) % stages.length;
-  if (stages[index] === run.stage) return;
-  run.stage = stages[index];
-  hud.showBanner(run.stage.name);
-}
-
 function advance(realDt) {
   drainPowers(realDt);
   const dt = run.active.slow ? realDt * SLOW_MOTION : realDt;
@@ -284,13 +308,12 @@ function advance(realDt) {
   run.speed = Math.min(MAX_SPEED, run.speed + ACCELERATION * dt);
   run.safe = Math.max(0, run.safe - dt);
 
-  changeStage();
   if (districtHere() !== run.district) {
     run.district = districtHere();
   }
-  wetRoad(run.district.wet, Math.min(1, dt), run.distance);
+  wetRoad(wetness(), Math.min(1, dt), run.distance);
   run.move = move;
-  driftPetals(dt, move, player.position);
+  driftWeather(dt, move, player.position);
   updateFever(dt);
   const { dodged, section } = scrollTrack(run.stage, move, run.speed, rush(), dt);
   if (section) enterSection(section);
@@ -310,7 +333,7 @@ export function frame(realDt) {
   if (state === 'run') advance(dt);
   if (state === 'menu') {
     player.poseForMenu(dt);
-    driftPetals(dt, 0);
+    driftWeather(dt, 0);
     showMenuCamera();
   } else {
     if (state === 'over') player.poseCrashed(dt);

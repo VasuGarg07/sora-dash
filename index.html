@@ -85,6 +85,7 @@ body:has(> #loading:not(.done)) > :is(#hud, #powers, #gauge, #bonus, #banner, #m
 </div>
 <div id="bonus"></div>
 <div id="banner"></div>
+<div id="travel"><small>TRAVELLING TO</small><strong></strong></div>
 <div id="menu">
   <div id="topbar">
     <div class="plate" id="wallet"><i class="coin"></i><span id="balance"></span></div>
@@ -98,7 +99,12 @@ body:has(> #loading:not(.done)) > :is(#hud, #powers, #gauge, #bonus, #banner, #m
     <dl id="stats"></dl>
   </header>
   <footer>
-    <div id="picker">
+    <div id="cityPicker" class="picker" hidden>
+      <button class="round" id="cityBack" aria-label="Previous city"><i data-icon="ChevronLeft"></i></button>
+      <div><strong id="cityName"></strong><small id="cityNote"></small></div>
+      <button class="round" id="cityOn" aria-label="Next city"><i data-icon="ChevronRight"></i></button>
+    </div>
+    <div id="picker" class="picker">
       <button class="round" id="previous" aria-label="Previous runner"><i data-icon="ChevronLeft"></i></button>
       <div><strong id="runner"></strong><small id="note"></small></div>
       <button class="round" id="next" aria-label="Next runner"><i data-icon="ChevronRight"></i></button>

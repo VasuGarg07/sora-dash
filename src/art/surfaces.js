@@ -16,7 +16,7 @@ function scan(folder, name, isColor) {
   return texture;
 }
 
-function scanned(folder, { metres, gain = 1, roughness = 1, normal = 1 }) {
+export function scanned(folder, { metres, gain = 1, roughness = 1, normal = 1 }) {
   const arm = scan(folder, 'arm');
   const material = new THREE.MeshStandardMaterial({
     vertexColors: true, map: scan(folder, 'diffuse', true), normalMap: scan(folder, 'normal'),
@@ -26,13 +26,13 @@ function scanned(folder, { metres, gain = 1, roughness = 1, normal = 1 }) {
   return { material, metres, gain };
 }
 
-const plain = (options) => ({ material: new THREE.MeshStandardMaterial({ vertexColors: true, ...options }), gain: 1 });
+export const plain = (options) => ({ material: new THREE.MeshStandardMaterial({ vertexColors: true, ...options }), gain: 1 });
 
-const lightbox = (texture, power) => new THREE.MeshStandardMaterial({
+export const lightbox = (texture, power) => new THREE.MeshStandardMaterial({
   color: '#0b0d14', emissive: '#ffffff', emissiveMap: texture, emissiveIntensity: power, roughness: 0.06, envMapIntensity: 0.8,
 });
 
-function leafMaterial(draw) {
+export function leafMaterial(draw) {
   const material = new THREE.MeshStandardMaterial({
     vertexColors: true, map: paint(256, 256, draw), alphaTest: 0.45, alphaToCoverage: true, side: THREE.DoubleSide, roughness: 0.85,
   });
@@ -76,6 +76,11 @@ export const surfaces = {
 };
 
 const litRooms = ['room', 'shop', 'lobby'].map((name) => ({ material: surfaces[name].material, full: surfaces[name].material.emissiveIntensity }));
+export function addSurface(name, surface, lit = false) {
+  surfaces[name] = surface;
+  if (lit) litRooms.push({ material: surface.material, full: surface.material.emissiveIntensity });
+}
+
 export function dimRooms(level) {
   for (const { material, full } of litRooms) material.emissiveIntensity = full * level;
 }
