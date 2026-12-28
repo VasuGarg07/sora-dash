@@ -2,6 +2,7 @@ import { paint } from '../../art/canvas.js';
 import { pane, box, soft, cyl, group, decal } from '../../art/shapes.js';
 import { on } from '../../art/surfaces.js';
 import { rand } from '../../art/random.js';
+import { faceFor } from '../../art/lettering.js';
 import { CHUNK, ROAD_HALF, WALK_EDGE } from '../../config.js';
 
 const PX = 80;
@@ -28,10 +29,10 @@ const paintMarkings = (crossing) => paint(ROAD_HALF * 2 * PX, CHUNK * PX, (c, w,
   } else {
     c.save();
     c.translate(w / 2 - 2.4 * PX, 11 * PX);
-    c.font = `${0.62 * PX}px 'Bungee', 'Arial Black', sans-serif`;
+    c.font = `${1.25 * PX}px ${faceFor('止まれ')}`;
     c.textAlign = 'center';
-    c.scale(1, 3.4);
-    c.fillText('SLOW', 0, 0);
+    c.scale(1, 2);
+    [...'止まれ'].forEach((char, i) => c.fillText(char, 0, i * 1.35 * PX));
     c.restore();
   }
   wear(c, w, h, 42000);

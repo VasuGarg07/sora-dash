@@ -35,8 +35,8 @@ function cleanEdges(materials) {
   }
 }
 
-async function load(id) {
-  const gltf = await loader.loadAsync(`${import.meta.env.BASE_URL}avatars/${id}.vrm`);
+async function load(id, onProgress) {
+  const gltf = await loader.loadAsync(`${import.meta.env.BASE_URL}avatars/${id}.vrm`, onProgress);
   const { vrm } = gltf.userData;
   VRMUtils.removeUnnecessaryVertices(gltf.scene);
   VRMUtils.combineSkeletons(gltf.scene);
@@ -56,7 +56,7 @@ async function load(id) {
   return { vrm, hips, hipHeight: hips.position.y, strands, goals: {}, blinkIn: 2 };
 }
 
-export function loadAvatar(id) {
-  if (!loaded.has(id)) loaded.set(id, load(id));
+export function loadAvatar(id, onProgress) {
+  if (!loaded.has(id)) loaded.set(id, load(id, onProgress));
   return loaded.get(id);
 }

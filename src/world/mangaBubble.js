@@ -30,6 +30,8 @@ export function mangaBubble(kind, x, y, { size, text = '', word, wide = 1, life 
   measure.font = `${size}px ${comicFont}`;
   const inner = text ? measure.measureText(text).width / 2 : size * 1.5;
   const w = (inner + size * 0.95) * wide, h = size * (word ? 1.35 : 1.2);
+  const reach = Math.min(w * 1.25, innerWidth / 2);
+  x = fx.clamp(x, reach, innerWidth - reach);
   const path = trace(outlines[kind](), w, h), spring = new fx.Spring(0.15, 560, 17);
   let last = 0;
   spring.to = 1;

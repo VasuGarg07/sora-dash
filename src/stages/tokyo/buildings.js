@@ -8,11 +8,11 @@ const walls = [
   on('tiles', '#b9c4d0'), on('panels', '#cfd2d8'), on('concrete', '#f0ede6'), on('tiles', '#c98f78'),
 ];
 const shops = [
-  ['RAMEN', '#b8242c', '#fff4dc'], ['CAFE', '#2c5145', '#f4e6c8'], ['BOOKS', '#22386e', '#ffffff'],
-  ['FLOWERS', '#c9567c', '#ffffff'], ['STREET EATS', '#d9691c', '#ffffff'], ['MINI MART', '#15805e', '#ffffff'],
+  ['ラーメン', '#b8242c', '#fff4dc'], ['カフェ', '#2c5145', '#f4e6c8'], ['本屋', '#22386e', '#ffffff'],
+  ['花屋', '#c9567c', '#ffffff'], ['たこ焼き', '#d9691c', '#ffffff'], ['コンビニ', '#15805e', '#ffffff'],
 ];
 const neon = [
-  ['KARAOKE', '#ff1470'], ['ARCADE', '#8a3cff'], ['GRILL', '#ff2a1a'], ['SUSHI', '#00c8ff'], ['COFFEE', '#ff8a00'], ['HOTEL', '#2a6aff'], ['24H', '#10ff70'], ['BAR', '#ff30d0'],
+  ['カラオケ', '#ff1470'], ['ゲーム', '#8a3cff'], ['居酒屋', '#ff2a1a'], ['すし', '#00c8ff'], ['喫茶', '#ff8a00'], ['ホテル', '#2a6aff'], ['薬', '#10ff70'], ['バー', '#ff30d0'],
 ];
 const laundry = ['#f4f4f4', '#e08aa4', '#86b8dc', '#e8d08a'];
 const frame = on('metal', '#5c5f68'), railing = on('metal', '#8d9098'), slab = on('concrete', '#e0dcd4');
@@ -130,7 +130,7 @@ function billboard(g, width, height) {
 
 function bladeSign(g, side, front, width, height, order) {
   const [text, color] = pick(neon);
-  const x = front - side * 0.8, h = Math.max(1.6, text.length * 0.74 + 0.3), y = Math.min(height - h / 2 - 0.3, rand(4.8, 6.2) + order * 4.6 + h / 2);
+  const x = front - side * 0.8, h = Math.max(1.6, text.length * 0.88 + 0.2), y = Math.min(height - h / 2 - 0.3, rand(4.8, 6.2) + order * 4.6 + h / 2);
   const z = width / 2 - 0.6 - order * width * 0.28;
   soft(g, 1.14, h + 0.12, 0.28, on('metal', '#7d8088'), x, y, z, 0.03);
   neonSign(g, text, 1.06, h, color, x, y, z + 0.145);

@@ -3,7 +3,7 @@ import { toScreen } from '../core/view.js';
 import { mangaBubble } from './mangaBubble.js';
 
 const fx = window.SakugaFX;
-const unit = () => innerHeight / 800;
+const unit = () => Math.min(innerHeight / 800, innerWidth / 560);
 const feet = ({ x, y, z }) => toScreen(x, y, z);
 const chest = ({ x, y, z }) => toScreen(x, y + 1.2, z);
 
@@ -24,7 +24,7 @@ export const anime = {
   },
   slide(hero) {
     const p = feet(hero), s = unit();
-    mangaBubble('speed', p.x + 160 * s, p.y - 60 * s, { text: 'SKRR!', size: 25 * s, life: 0.6, tone: '#cfc6ee', flip: -1 });
+    mangaBubble('speed', p.x + 160 * s, p.y - 60 * s, { word: 'zuza', size: 36 * s, life: 0.6, tone: '#cfc6ee', flip: -1 });
   },
   coin(position) {
     const p = toScreen(position.x, position.y, position.z);
@@ -33,7 +33,7 @@ export const anime = {
   power(hero) {
     const p = chest(hero), s = unit();
     fx.starNova(p.x, p.y, { r: 150 * s, life: 0.45 });
-    mangaBubble('cloud', p.x + 190 * s, p.y - 140 * s, { text: 'SHINE!', size: 34 * s, tone: '#ffe08a' });
+    mangaBubble('cloud', p.x + 190 * s, p.y - 140 * s, { word: 'kiraan', size: 46 * s, tone: '#ffe08a' });
   },
   shieldBreak(hero) {
     const p = chest(hero), s = unit();
@@ -44,18 +44,18 @@ export const anime = {
   speedUp(hero) {
     const p = chest(hero), s = unit();
     fx.focusLines(innerWidth / 2, innerHeight / 2, { rx: innerWidth * 0.36, ry: innerHeight * 0.38, outer: innerWidth * 0.75, n: 60, life: 0.7 });
-    mangaBubble('speed', p.x - 220 * s, p.y - 80 * s, { text: 'ZOOM!', size: 36 * s, life: 0.8, tone: '#ffc79a' });
+    mangaBubble('speed', p.x - 220 * s, p.y - 80 * s, { word: 'byun', size: 48 * s, life: 0.8, tone: '#ffc79a' });
   },
   nearMiss(hero, side) {
     const p = chest(hero), s = unit();
     fx.windRibbon(p.x + side * 60 * s, p.y, { len: 190 * s, ang: -Math.PI / 2, curl: side, thick: 13 * s });
-    mangaBubble('speed', p.x + side * 180 * s, p.y - 100 * s, { text: 'WHOOSH!', size: 25 * s, life: 0.65, tone: '#cfc6ee', flip: side });
+    mangaBubble('speed', p.x + side * 180 * s, p.y - 100 * s, { word: 'hyun', size: 36 * s, life: 0.65, tone: '#cfc6ee', flip: side });
   },
   fever(hero) {
     const p = chest(hero), s = unit();
     fx.inkBurst(p.x, p.y, { r: 260 * s, life: 0.5 });
     fx.focusLines(p.x, p.y, { rx: 230 * s, ry: 200 * s, outer: innerWidth, n: 70, life: 0.8 });
-    mangaBubble('burst', p.x, p.y - 200 * s, { text: 'GO GO GO!', size: 52 * s, life: 1, tone: '#ffcf5a' });
+    mangaBubble('burst', p.x, p.y - 200 * s, { word: 'dododo', size: 84 * s, life: 1, tone: '#ffcf5a' });
   },
   aura(hero) {
     const p = feet(hero), s = unit();

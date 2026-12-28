@@ -12,6 +12,7 @@ Dodge traffic, slide under gates, collect coins and unlock new runners while the
 - Six power-ups: magnet, shield, super jump, double score, slow motion and fever
 - Wet-road reflections, volumetric clouds and manga-style effects
 - Keyboard and touch controls
+- Installable as an app and playable offline after the first visit
 
 ## Requirements
 
@@ -43,7 +44,9 @@ npm run build
 npm run preview
 ```
 
-The finished files are written to `dist`.
+The finished files are written to `dist`. They are static, so any static host such as Vercel can serve them.
+
+Installing the game as an app and playing offline only work in the production build, not in `npm run dev`.
 
 ## Controls
 
@@ -78,7 +81,7 @@ Made by Vasu Garg: [GitHub](https://github.com/VasuGarg07), [X](https://x.com/_v
 - Characters: VRoid Project sample models, CC0
 - Materials and sky lighting: [Poly Haven](https://polyhaven.com), CC0
 - Manga effects: [Sakuga VFX](https://github.com/finktheartist/sakuga-vfx) by Justin Finkelman, MIT
-- Libraries: Three.js, three-vrm, Tone.js, Plinkfx, canvas-confetti, Lucide and Simple Icons
-- Fonts: Lilita One, Baloo 2, Bangers, Bungee, Righteous, Bebas Neue and Pacifico, via Fontsource
+- Libraries: Three.js, three-vrm, Tone.js, Plinkfx, canvas-confetti, Lucide, Simple Icons and vite-plugin-pwa
+- Fonts: Lilita One, Baloo 2, Bangers, Bungee, Dela Gothic One, Reggae One and Mochiy Pop One, via Fontsource
 
 Asset sources are listed in [public/CREDITS.md](public/CREDITS.md).

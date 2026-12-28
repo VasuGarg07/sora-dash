@@ -60,6 +60,6 @@ export function bicycle(g, side, z) {
 export function menuBoard(g, side, z) {
   const b = group(g, side * 6.2, 0.16, z);
   for (const s of [-1, 1]) soft(b, 0.72, 1.05, 0.05, '#5a3a24', 0, 0.53, s * 0.14, 0.02).rotation.x = -s * 0.2;
-  sign(b, pick(['OPEN', 'TODAY', 'LUNCH']), 0.58, 0.86, '#1c2624', '#f0e6cc', 0, 0.56, 0.175, 0.25).rotation.x = -0.2;
+  sign(b, pick(['営業中', 'おすすめ', '大盛り']), 0.58, 0.86, '#1c2624', '#f0e6cc', 0, 0.56, 0.175, 0.25).rotation.x = -0.2;
   ball(b, 0.03, on('chrome', '#cccccc'), 0, 1.06, 0);
 }

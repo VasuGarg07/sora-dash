@@ -5,8 +5,11 @@ import { paintRooms, paintShops, paintBlossom, paintLeaves, paintGrass, paintPet
 const loader = new THREE.TextureLoader();
 const base = import.meta.env.BASE_URL;
 
+export const scans = [];
+
 function scan(folder, name, isColor) {
-  const texture = loader.load(`${base}materials/${folder}/${name}.jpg`);
+  let texture;
+  scans.push(new Promise((done) => (texture = loader.load(`${base}materials/${folder}/${name}.jpg`, done, undefined, done))));
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
   texture.anisotropy = 16;
   if (isColor) texture.colorSpace = THREE.SRGBColorSpace;

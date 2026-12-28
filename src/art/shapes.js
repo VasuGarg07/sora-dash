@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { paint } from './canvas.js';
-import { faceFor, spelling } from './lettering.js';
+import { faceFor, drawStacked } from './lettering.js';
 
 export function add(parent, geometry, finish, x = 0, y = 0, z = 0) {
   const mesh = new THREE.Mesh(geometry);
@@ -107,7 +107,7 @@ function neonMaterial(text, w, h, color) {
     const size = fitText(c, text, cw - 44, ch - 40, tall, 0.8);
     const letters = (draw) => {
       if (!tall) return draw(text, cw / 2, ch / 2 + size * 0.05);
-      [...text].forEach((char, i) => draw(char, cw / 2, 22 + (i + 0.53) * (ch - 44) / text.length));
+      drawStacked(c, text, cw / 2, 22, ch - 44, (char) => draw(char, 0, 0));
     };
     const pass = (blur, line, style, fill) => {
       c.shadowColor = color;
@@ -150,19 +150,18 @@ export function halo(p, w, h, color, x, y, z, power = 0.5) {
   return mesh;
 }
 
-function fitText(c, name, cw, ch, tall, fill) {
-  const text = spelling(name);
-  const face = faceFor(name);
+function fitText(c, text, cw, ch, tall, fill) {
+  const face = faceFor(text);
   c.font = `100px ${face}`;
   const widest = tall ? Math.max(...[...text].map((char) => c.measureText(char).width)) : c.measureText(text).width;
-  const size = 100 * Math.min(cw * fill / widest, tall ? ch * 0.92 / text.length / 82 : ch * fill / 78);
+  const size = 100 * Math.min(cw * fill / widest, tall ? ch * 0.94 / text.length / 98 : ch * fill / 92);
   c.font = `${size}px ${face}`;
   c.textAlign = 'center';
   c.textBaseline = 'middle';
   return size;
 }
 
-const stacked = (w, h) => h > w * 1.8;
+const stacked = (w, h) => h > w * 1.2;
 
 const lampLight = { level: 0.3, materials: new Map() };
 
@@ -209,8 +208,8 @@ function signMaterial(text, w, h, background, ink, light) {
     c.fillRect(0, 0, cw, ch);
     c.fillStyle = ink;
     const tall = stacked(w, h), size = fitText(c, text, cw, ch, tall, 0.82);
-    if (tall) [...text].forEach((char, i) => c.fillText(char, cw / 2, 12 + (i + 0.53) * (ch - 24) / text.length));
-    else c.fillText(spelling(text), cw / 2, ch / 2 + size * 0.05);
+    if (tall) drawStacked(c, text, cw / 2, 12, ch - 24, (char) => c.fillText(char, 0, 0));
+    else c.fillText(text, cw / 2, ch / 2 + size * 0.05);
   });
   return new THREE.MeshStandardMaterial({
     map: texture, emissiveMap: texture, emissive: '#ffffff', emissiveIntensity: light, roughness: 0.3,

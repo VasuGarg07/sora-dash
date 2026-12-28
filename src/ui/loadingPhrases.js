@@ -1,0 +1,9 @@
+export const phrases = [
+  'Downloading assets', 'Unpacking the good stuff', 'Stacking the towers floor by floor', 'Fuelling every taxi in Tokyo',
+  'Teaching the cherry trees to bloom', 'Bending neon into letters', 'Warming up the ramen broth', 'Painting the crosswalks',
+  'Restocking the vending machines', 'Sweeping petals off the road', 'Hanging the paper lanterns', 'Lacing up the running shoes',
+  'Polishing every last coin', 'Putting snow on the mountain', 'Pouring puddles in the right places', 'Parking trucks in awkward spots',
+  'Negotiating with the traffic lights', 'Convincing the sun to set slowly',
+];
+export const building = ['Building the city', 'Raising the skyline', 'Rolling out the asphalt'];
+export const lighting = ['Compiling shaders', 'Switching on the lights', 'Plugging in the neon'];

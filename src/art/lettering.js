@@ -1,10 +1,23 @@
 const faces = {
-  Bungee: ['RAMEN', 'STREET EATS', 'KARAOKE', 'SUSHI', '24H', 'EXPRESS', 'SLOW', 'LOW BAR', 'BBQ'],
-  Righteous: ['BOOKS', 'ARCADE', 'COFFEE', 'BAR', 'JAZZ', 'SKY TRAVEL', 'NOVA TECH', 'TAXI'],
-  'Bebas Neue': ['GRILL', 'HOTEL', 'PUB', 'DELI', 'OPEN', 'TODAY', 'LUNCH', 'METRO BANK', 'HARBOR CO', 'MINI MART'],
-  Pacifico: ['CAFE', 'FLOWERS'],
+  'Dela Gothic One': ['ラーメン', 'コンビニ', 'カラオケ', 'すし', 'ホテル', '頭上注意', '宅配便', 'タクシー', '止まれ', '東都銀行', '桜井電機', '薬', '酒場', '営業中'],
+  'Reggae One': ['居酒屋', '本屋', 'ゲーム', 'バー', '焼鳥', '麻雀', '占い', '大盛り', '港商事'],
+  'Mochiy Pop One': ['カフェ', '花屋', 'たこ焼き', '喫茶', 'おすすめ', '空の旅'],
 };
-const byText = Object.fromEntries(Object.entries(faces).flatMap(([face, words]) => words.map((word) => [word, face])));
+const byText = {};
+for (const [face, words] of Object.entries(faces)) for (const word of words) {
+  byText[word] = face;
+  for (const char of word) byText[char] ??= face;
+}
 
-export const faceFor = (text) => `'${byText[text] ?? 'Bungee'}', 'Arial Black', sans-serif`;
-export const spelling = (text) => (byText[text] === 'Pacifico' ? text[0] + text.slice(1).toLowerCase() : text);
+export const faceFor = (text) => `'${byText[text] ?? 'Bungee'}', 'Yu Gothic', Meiryo, 'Hiragino Sans', sans-serif`;
+export const signFonts = Object.entries(faces).map(([face, words]) => [face, words.join('')]);
+
+export function drawStacked(c, text, x, top, height, draw) {
+  [...text].forEach((char, i) => {
+    c.save();
+    c.translate(x, top + (i + 0.53) * height / text.length);
+    if (char === 'ー') c.rotate(Math.PI / 2);
+    draw(char);
+    c.restore();
+  });
+}

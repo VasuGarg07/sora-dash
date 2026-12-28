@@ -56,9 +56,9 @@ function taxi(g) {
   }
   soft(g, 1.84, 0.24, 0.2, dark, 0, 0.42, 1.76, 0.06);
   for (let i = 0; i < 4; i++) soft(g, 0.86, 0.022, 0.03, chrome, 0, 0.64 + i * 0.05, 1.9, 0.01);
-  plate(g, 0.43, 1.875, 'TK 58-20');
+  plate(g, 0.43, 1.875, '58-20');
   soft(g, 0.64, 0.24, 0.26, glow('#ffe9b0', 1.1), 0, 1.78, -0.35, 0.07);
-  sign(g, 'TAXI', 0.56, 0.18, '#fff0c8', '#a8201c', 0, 1.78, -0.212, 1);
+  sign(g, 'タクシー', 0.56, 0.18, '#fff0c8', '#a8201c', 0, 1.78, -0.212, 1);
   for (const s of [-1, 1]) cyl(g, 0.008, 0.008, 0.6, dark, s * 0.32, 1.12, 0.93, 6).rotation.set(-0.75, 0, s * 1.05);
 }
 
@@ -85,8 +85,8 @@ function deliveryTruck(g) {
   }
   soft(g, 1.94, 0.26, 0.18, on('plastic', '#c4c6c8'), 0, 0.5, 1.92, 0.05);
   for (let i = 0; i < 4; i++) soft(g, 0.8, 0.03, 0.03, chrome, 0, 0.98 + i * 0.07, 1.98, 0.01);
-  plate(g, 0.52, 2.02, 'TK 11-07');
-  sign(g, 'EXPRESS', 1.5, 0.4, '#ecebe6', '#17633f', 0, 2.55, 0.515, 0.25);
+  plate(g, 0.52, 2.02, '11-07');
+  sign(g, '宅配便', 1.5, 0.4, '#ecebe6', '#17633f', 0, 2.55, 0.515, 0.25);
 }
 
 function wood(color = '#7a4c2c') {
@@ -98,9 +98,9 @@ function ramenCart(g) {
   soft(g, 2.06, 0.07, 1.75, wood('#f0c090'), 0, 1.38, 0, 0.02);
   for (const x of [-0.92, 0.92]) for (const z of [-0.7, 0.7]) box(g, 0.08, 1.5, 0.08, wood('#a06a44'), x, 2.1, z);
   for (const s of [-1, 1]) box(g, 2.3, 0.07, 1.2, on('metalPlate', '#c86a50'), 0, 2.95, s * 0.52).rotation.x = s * 0.28;
-  [...'RAMEN'].forEach((char, i) => {
-    soft(g, 0.37, 0.55, 0.02, on('fabric', '#a81c22'), -0.77 + i * 0.385, 2.5, 0.86, 0.008);
-    sign(g, char, 0.35, 0.5, '#a81c22', '#f4e8cc', -0.77 + i * 0.385, 2.5, 0.88, 0.45);
+  [...'ラーメン'].forEach((char, i) => {
+    soft(g, 0.46, 0.55, 0.02, on('fabric', '#a81c22'), -0.72 + i * 0.48, 2.5, 0.86, 0.008);
+    sign(g, char, 0.43, 0.5, '#a81c22', '#f4e8cc', -0.72 + i * 0.48, 2.5, 0.88, 0.45);
   });
   pane(g, 1.7, 0.85, on('shop'), 0, 1.86, -0.6);
   for (const x of [-0.5, 0.1, 0.6]) {
@@ -161,7 +161,7 @@ function norenGate(g) {
   soft(g, 2.6, 0.16, 0.22, wood('#c08a60'), 0, 2.92, 0, 0.02);
   for (const s of [-1, 1]) box(g, 2.9, 0.06, 0.55, on('metalPlate', '#5a6070'), 0, 3.12, s * 0.24).rotation.x = s * 0.35;
   cyl(g, 0.05, 0.05, 2.9, on('metalPlate', '#4a5060'), 0, 3.24, 0).rotation.z = Math.PI / 2;
-  [...'BAR'].forEach((char, i) => {
+  [...'居酒屋'].forEach((char, i) => {
     soft(g, 0.64, 1.35, 0.03, on('fabric', '#1c2c5c'), -0.67 + i * 0.67, 2.12, 0, 0.01);
     sign(g, char, 0.6, 1.2, '#1c2c5c', '#efe8d8', -0.67 + i * 0.67, 2.12, 0.022, 0.4);
   });
@@ -175,7 +175,7 @@ function heightLimitBar(g) {
     cyl(g, 0.15, 0.17, 0.12, on('concrete', '#c4c0b8'), x, 0.06, 0);
   }
   soft(g, 2.25, 1.25, 0.1, on('metalPlate', '#e8b010'), 0, 2.05, 0, 0.03);
-  sign(g, 'LOW BAR', 2.05, 0.6, '#17171a', '#ffc830', 0, 2.28, 0.056, 0.8);
+  sign(g, '頭上注意', 2.05, 0.6, '#17171a', '#ffc830', 0, 2.28, 0.056, 0.8);
   for (let i = 0; i < 6; i++) box(g, 0.17, 0.3, 0.012, on('plastic', '#17171a'), -0.85 + i * 0.34, 1.68, 0.056).rotation.z = -0.5;
   for (const x of [-0.8, 0.8]) ring(g, 0.07, 0.03, glow('#ff3a20', 2), x, 2.82, 0);
 }

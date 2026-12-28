@@ -22,7 +22,7 @@ function lobby(g, width) {
   for (let i = 0; i <= bays; i++) box(g, 0.1, 3.5, 0.2, steel, -width / 2 + 0.4 + bay * i, 1.9, 0.1);
   soft(g, width - 0.6, 0.24, 1.7, pale, 0, 3.9, 0.8, 0.04);
   for (const x of [-width / 4, width / 4]) soft(g, 0.9, 0.05, 0.3, glow('#ffe4b8', 1.05), x, 3.76, 0.9, 0.02);
-  sign(g, pick(['METRO BANK', 'SKY TRAVEL', 'NOVA TECH', 'HARBOR CO']), 2.6, 0.55, '#20242c', '#f4e8cc', 0, 4.35, 0.22, 0.7);
+  sign(g, pick(['東都銀行', '空の旅', '桜井電機', '港商事']), 2.6, 0.55, '#20242c', '#f4e8cc', 0, 4.35, 0.22, 0.7);
 }
 
 export function officeTower(g, side, z, width) {
@@ -116,5 +116,5 @@ export function alley(g, side, z, width) {
   soft(lot, 0.55, 0.75, 0.55, on('plastic', '#4c7a4c'), side * 8.4, 0.4, -width / 2 + 0.45, 0.05);
   const board = group(lot, side * 7.5, 2.4, width / 2 - 0.5);
   soft(board, 0.7, 1.5, 0.16, steel, 0, 0, 0, 0.02);
-  sign(board, pick(['PUB', 'BBQ', 'JAZZ', 'DELI']), 0.62, 1.4, pick(['#b01c24', '#5a28a0', '#14604c']), '#fff2d8', 0, 0, 0.09, 1.2);
+  sign(board, pick(['酒場', '焼鳥', '占い', '麻雀']), 0.62, 1.4, pick(['#b01c24', '#5a28a0', '#14604c']), '#fff2d8', 0, 0, 0.09, 1.2);
 }
