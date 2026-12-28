@@ -1,0 +1,14 @@
+export const LANE = 2.4;
+export const ROAD_HALF = 3.9;
+export const WALK_EDGE = 7;
+export const CHUNK = 24;
+export const STAGE_LENGTH = 600;
+export const START_SPEED = 16;
+export const MAX_SPEED = 34;
+export const ACCELERATION = 0.18;
+export const SLOW_MOTION = 0.6;
+export const FEVER_SECONDS = 7;
+export const FEVER_SPEED = 1.4;
+export const NEAR_MISS_SCORE = 25;
+export const SMASH_SCORE = 50;
+export const COIN_SCORE = 10;

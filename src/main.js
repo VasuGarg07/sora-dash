@@ -1,0 +1,26 @@
+import { fontsReady } from './ui/fonts.js';
+import './ui/styles.css';
+import { startLoop } from './core/view.js';
+import { listenForInput } from './core/input.js';
+import { onButton, showMuted } from './ui/hud.js';
+import { buildPowerMeters } from './ui/powerMeters.js';
+import { fillIcons } from './ui/icons.js';
+import { restoreMute } from './audio/mute.js';
+import { showLoading } from './ui/loading.js';
+import { lightingReady } from './world/environment.js';
+import { openTitle, confirmMenu, browseRunner, handleAction, frame } from './game.js';
+
+fillIcons();
+buildPowerMeters(document.getElementById('powers'));
+onButton('play', confirmMenu);
+onButton('home', openTitle);
+onButton('previous', () => browseRunner(-1));
+onButton('next', () => browseRunner(1));
+onButton('mute', () => handleAction('mute'));
+onButton('pause', () => handleAction('pause'));
+showMuted(restoreMute());
+listenForInput(handleAction);
+const loaded = showLoading();
+await fontsReady;
+await Promise.all([openTitle(), lightingReady, loaded]);
+startLoop(frame);

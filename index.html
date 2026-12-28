@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Sora Dash</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23ff3f5e'/%3E%3C/svg%3E">
+<style>
+body { margin: 0; background: #1d1440 }
+body:has(> #loading:not(.done)) > :is(#hud, #powers, #gauge, #bonus, #banner, #menu) { display: none }
+#loading { position: fixed; inset: 0; z-index: 3; overflow: hidden; background: #1d1440; transition: opacity .8s }
+#loading.done { opacity: 0; pointer-events: none }
+#loading svg { position: absolute; inset: 0; width: 100%; height: 100% }
+#loading .logo { inset: 5vh 0 auto; width: min(86vw, 68vh); height: auto; margin: auto; transform: rotate(-4deg) }
+#loading i { position: absolute; left: var(--x); top: var(--y); width: var(--size); height: var(--size); border-radius: 90% 10%; background: linear-gradient(45deg, #ff9fc4, #ffe3ee); animation: petal var(--time) var(--wait) linear infinite }
+@keyframes petal { from { transform: translate(18vw, -110vh) } to { transform: translate(-18vw, 110vh) rotate(700deg) } }
+@media (max-aspect-ratio: 1) { #loading .logo { top: 12vh } }
+@media (prefers-reduced-motion: reduce) { #loading i { animation: none } }
+</style>
+</head>
+<body>
+<div id="loading" role="status" aria-label="Loading Sora Dash">
+  <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#2b1c5c"/><stop offset=".3" stop-color="#7a3a8c"/><stop offset=".55" stop-color="#ff6f7d"/><stop offset=".8" stop-color="#ffc62e"/></linearGradient>
+      <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fff3c4"/><stop offset="1" stop-color="#ff8a4a"/></linearGradient>
+      <linearGradient id="fuji" x2="0" y2="1"><stop stop-color="#5b3a8e"/><stop offset="1" stop-color="#c2568c"/></linearGradient>
+      <radialGradient id="glow"><stop stop-color="#ffe3a0" stop-opacity=".8"/><stop offset="1" stop-color="#ffb04a" stop-opacity="0"/></radialGradient>
+    </defs>
+    <path fill="url(#dusk)" d="M0 0h1600v900H0z"/>
+    <circle cx="800" cy="510" r="380" fill="url(#glow)"/>
+    <circle cx="800" cy="510" r="135" fill="url(#sun)"/>
+    <path fill="#ffb7a8" opacity=".7" d="M110 470h250a13 13 0 0 1 0 26H60a13 13 0 0 1 0-26zM230 508h210a9 9 0 0 1 0 18H230a9 9 0 0 1 0-18zM1180 430h280a13 13 0 0 1 0 26h-280a13 13 0 0 1 0-26zM1090 468h190a9 9 0 0 1 0 18h-190a9 9 0 0 1 0-18z"/>
+    <path fill="url(#fuji)" d="M330 760Q620 690 752 545q10-9 24-5 24 6 48 0 14-4 24 5 132 145 422 215z"/>
+    <path fill="#fff1f4" d="M752 545q10-9 24-5 24 6 48 0 14-4 24 5 27 30 56 57l-30-8-20 24-26-26-28 34-26-32-26 24-18-22-34 6q29-27 56-57z"/>
+    <path fill="#8a3f86" d="M0 900V735V652h17v-22h4v22H34V669H76V667H122V673H176V713H239V672h29v-22h4v22H298V693H357V724H420V673H487V653H542V705H589V721h23v-22h4v22H635V708H684V669H738V710H774V697h26v-22h4v22H826V730H893V675H939V720H992V702H1036V687H1082V653H1124V678H1189V690H1242V699H1310V682H1353V700H1399V725H1465V698h18v-22h4v22H1502V645h18v-22h4v22H1539V722H1596V723H1651V900z"/>
+    <path fill="none" stroke="#ff3f5e" stroke-width="7" d="M958 530v60M930 760q24-70 26-170h4q2 100 26 170M944 690h28M950 640h16M936 735l40-45M980 735l-40-45"/>
+    <path fill="#2b1c5c" d="M0 900V800V702H113V702h50v-22h4v22H214V751h35v-22h4v22H285V792H371V788h32v-22h4v22H436V754H556V752H662V695H766V696H839V772h47v-22h4v22H934V779H1045V790H1108V722H1226V706H1301V749H1410V739H1507V708h33v-22h4v22H1573V766H1639V900z"/>
+    <path fill="#ffc62e" d="M64 718h7v10h-7zM100 718h7v10h-7zM10 742h7v10h-7zM100 766h7v10h-7zM28 790h7v10h-7zM100 790h7v10h-7zM28 814h7v10h-7zM64 838h7v10h-7zM46 862h7v10h-7zM64 862h7v10h-7zM100 862h7v10h-7zM123 814h7v10h-7zM159 838h7v10h-7zM195 838h7v10h-7zM242 815h7v10h-7zM313 832h7v10h-7zM331 856h7v10h-7zM349 856h7v10h-7zM381 804h7v10h-7zM381 828h7v10h-7zM399 828h7v10h-7zM500 770h7v10h-7zM464 794h7v10h-7zM518 794h7v10h-7zM464 818h7v10h-7zM482 818h7v10h-7zM482 842h7v10h-7zM536 842h7v10h-7zM446 866h7v10h-7zM482 866h7v10h-7zM584 864h7v10h-7zM726 711h7v10h-7zM708 783h7v10h-7zM672 831h7v10h-7zM726 831h7v10h-7zM744 831h7v10h-7zM690 855h7v10h-7zM744 855h7v10h-7zM776 712h7v10h-7zM794 712h7v10h-7zM776 736h7v10h-7zM794 760h7v10h-7zM812 832h7v10h-7zM776 856h7v10h-7zM849 812h7v10h-7zM867 836h7v10h-7zM944 795h7v10h-7zM962 795h7v10h-7zM1016 795h7v10h-7zM944 819h7v10h-7zM962 843h7v10h-7zM980 843h7v10h-7zM944 867h7v10h-7zM1016 867h7v10h-7zM1136 738h7v10h-7zM1154 738h7v10h-7zM1172 762h7v10h-7zM1190 762h7v10h-7zM1208 762h7v10h-7zM1190 786h7v10h-7zM1208 786h7v10h-7zM1118 810h7v10h-7zM1172 810h7v10h-7zM1172 834h7v10h-7zM1154 858h7v10h-7zM1172 858h7v10h-7zM1236 866h7v10h-7zM1329 765h7v10h-7zM1365 765h7v10h-7zM1383 765h7v10h-7zM1438 779h7v10h-7zM1474 779h7v10h-7zM1438 827h7v10h-7zM1456 827h7v10h-7zM1474 827h7v10h-7zM1438 851h7v10h-7zM1535 724h7v10h-7zM1535 748h7v10h-7zM1517 820h7v10h-7zM1553 868h7v10h-7zM1583 830h7v10h-7z"/>
+  </svg>
+  <i style="--x:8%;--y:20%;--time:11s;--wait:-2s;--size:16px"></i>
+  <i style="--x:20%;--y:62%;--time:14s;--wait:-7s;--size:12px"></i>
+  <i style="--x:31%;--y:12%;--time:12s;--wait:-9s;--size:18px"></i>
+  <i style="--x:43%;--y:74%;--time:15s;--wait:-4s;--size:13px"></i>
+  <i style="--x:52%;--y:34%;--time:13s;--wait:-11s;--size:15px"></i>
+  <i style="--x:63%;--y:8%;--time:16s;--wait:-6s;--size:12px"></i>
+  <i style="--x:71%;--y:56%;--time:11s;--wait:-3s;--size:19px"></i>
+  <i style="--x:80%;--y:26%;--time:14s;--wait:-12s;--size:14px"></i>
+  <i style="--x:90%;--y:68%;--time:12s;--wait:-8s;--size:17px"></i>
+  <i style="--x:97%;--y:40%;--time:15s;--wait:-1s;--size:13px"></i>
+  <svg class="logo" viewBox="-30 0 760 470" aria-hidden="true">
+    <defs><linearGradient id="letter" x2="0" y2="1"><stop offset=".3" stop-color="#fff"/><stop offset=".52" stop-color="#ffe3a0"/><stop offset=".72" stop-color="#ffb04a"/><stop offset="1" stop-color="#ff7a5a"/></linearGradient></defs>
+    <defs><g id="letters" stroke-linejoin="round">
+      <path transform="translate(26 200) rotate(-4 71 -75)" d="M17.9-57.6L17.9-57.6Q22.4-54.0 33.4-47.9Q44.4-41.8 54.4-41.8Q64.4-41.8 64.4-49.6L64.4-49.6Q64.4-53.1 61.6-55.8Q58.8-58.5 51.2-62.1Q43.7-65.6 39.9-67.6Q36.1-69.6 29.9-74.2Q23.6-78.8 20.3-83.8L20.3-83.8Q10.9-97.2 10.9-118.0Q10.9-138.8 26.3-153.0Q41.8-167.3 66.8-167.3L66.8-167.3Q83.8-167.3 98.2-163.7Q112.6-160.0 113.0-154.1L113.0-154.1Q113.0-153.4 113.0-152.7L113.0-152.7Q113.0-144.4 107.9-131.8Q102.7-119.2 100.5-117.8L100.5-117.8Q85.4-125.6 73.5-125.6Q61.6-125.6 61.6-117.1L61.6-117.1Q61.6-111.9 70.3-107.9L70.3-107.9Q72.2-106.9 75.8-105.3Q79.3-103.6 83.9-101.4Q88.5-99.1 93.8-95.7Q99.1-92.3 105.3-86.6L105.3-86.6Q117.8-74.8 117.8-55.5L117.8-55.5Q117.8-30.2 103.8-14.2Q89.9 1.9 60.9 2.4L60.9 2.4Q46.7 2.4 35.3 0Q23.8-2.4 15.3-9.2Q6.8-16.0 6.8-25.7Q6.8-35.4 10.4-45.0Q13.9-54.5 17.9-57.6Z"/>
+      <path transform="translate(168 200) rotate(3 90 -75)" d="M82.0 2.4Q48.9 2.4 28.0-19.4Q7.1-41.1 7.1-82.7Q7.1-124.4 28.2-145.8Q49.3-167.3 82.7-167.3Q116.1-167.3 136.6-146.2Q157.2-125.1 157.2-82.2Q157.2-39.4 136.2-18.5Q115.2 2.4 82.0 2.4ZM82.1-122.0Q70.8-122.0 63.1-111.6Q55.5-101.2 55.5-82.5Q55.5-63.7 62.8-53.7Q70.1-43.7 82.0-43.7Q93.9-43.7 101.4-53.8Q108.8-64.0 108.8-82.8Q108.8-101.7 101.1-111.9Q93.5-122.0 82.1-122.0Z"/>
+      <path transform="translate(348 200) rotate(-2 78 -75)" d="M56.9-56.9L56.9-3.3Q56.9 0.5 34.5 0.5L34.5 0.5Q11.8 0.5 11.8-3.1L11.8-3.1L11.8-156.9Q11.8-165.2 20.5-165.2L20.5-165.2L65.6-165.2Q127.7-165.2 127.7-116.8L127.7-116.8Q127.7-102.2 122.0-90.3Q116.3-78.4 106.0-71.3L106.0-71.3L135.7-21.7Q133.8-16.0 123.4-8.7L123.4-8.7Q109.3 1.4 100.1 1.4Q90.9 1.4 86.4-5.2L86.4-5.2L64.2-56.9L56.9-56.9ZM61.8-123.4L56.9-123.4L56.9-88.0L58.1-88.0Q80.5-88.0 80.5-106.7L80.5-106.7Q80.5-115.2 76.1-119.3Q71.7-123.4 61.8-123.4L61.8-123.4Z"/>
+      <path transform="translate(503 200) rotate(4 85 -75)" d="M122.7 0.5L122.7 0.5Q102.2 0.5 100.5-6.1L100.5-6.1L92.7-36.6L55.2-36.6L48.4-7.3Q47.0 0 25.7 0L25.7 0Q14.4 0 9.0-1.3Q3.5-2.6 3.5-3.3L3.5-3.3L45.3-163.1Q45.3-165.0 77.6-165.0Q110.0-165.0 110.0-163.1L110.0-163.1L150.8-3.1Q150.8-1.4 139.9-0.5Q129.1 0.5 122.7 0.5ZM73.9-115.4L61.1-66.6L85.9-66.6L75.3-115.4L73.9-115.4Z"/>
+      <path transform="translate(29 396) rotate(-4 81 -75)" d="M11.8-10.9L11.8-10.9L11.8-152.5Q11.8-158.4 14.8-161.8Q17.7-165.2 22.4-165.2L22.4-165.2L61.8-165.2Q99.4-165.2 118.8-146.3Q138.3-127.4 138.3-86.8L138.3-86.8Q138.3 0 64.2 0L64.2 0L23.8 0Q11.8 0 11.8-10.9ZM59.5-120.4L57.1-120.4L57.1-49.8Q57.1-44.8 57.8-43.5Q58.5-42.2 62.1-42.2L62.1-42.2Q75.0-42.2 81.8-51.9Q88.5-61.6 88.5-84.1Q88.5-106.7 81.5-113.5Q74.6-120.4 59.5-120.4L59.5-120.4Z"/>
+      <path transform="translate(191 396) rotate(3 85 -75)" d="M122.7 0.5L122.7 0.5Q102.2 0.5 100.5-6.1L100.5-6.1L92.7-36.6L55.2-36.6L48.4-7.3Q47.0 0 25.7 0L25.7 0Q14.4 0 9.0-1.3Q3.5-2.6 3.5-3.3L3.5-3.3L45.3-163.1Q45.3-165.0 77.6-165.0Q110.0-165.0 110.0-163.1L110.0-163.1L150.8-3.1Q150.8-1.4 139.9-0.5Q129.1 0.5 122.7 0.5ZM73.9-115.4L61.1-66.6L85.9-66.6L75.3-115.4L73.9-115.4Z"/>
+      <path transform="translate(361 396) rotate(-2 71 -75)" d="M17.9-57.6L17.9-57.6Q22.4-54.0 33.4-47.9Q44.4-41.8 54.4-41.8Q64.4-41.8 64.4-49.6L64.4-49.6Q64.4-53.1 61.6-55.8Q58.8-58.5 51.2-62.1Q43.7-65.6 39.9-67.6Q36.1-69.6 29.9-74.2Q23.6-78.8 20.3-83.8L20.3-83.8Q10.9-97.2 10.9-118.0Q10.9-138.8 26.3-153.0Q41.8-167.3 66.8-167.3L66.8-167.3Q83.8-167.3 98.2-163.7Q112.6-160.0 113.0-154.1L113.0-154.1Q113.0-153.4 113.0-152.7L113.0-152.7Q113.0-144.4 107.9-131.8Q102.7-119.2 100.5-117.8L100.5-117.8Q85.4-125.6 73.5-125.6Q61.6-125.6 61.6-117.1L61.6-117.1Q61.6-111.9 70.3-107.9L70.3-107.9Q72.2-106.9 75.8-105.3Q79.3-103.6 83.9-101.4Q88.5-99.1 93.8-95.7Q99.1-92.3 105.3-86.6L105.3-86.6Q117.8-74.8 117.8-55.5L117.8-55.5Q117.8-30.2 103.8-14.2Q89.9 1.9 60.9 2.4L60.9 2.4Q46.7 2.4 35.3 0Q23.8-2.4 15.3-9.2Q6.8-16.0 6.8-25.7Q6.8-35.4 10.4-45.0Q13.9-54.5 17.9-57.6Z"/>
+      <path transform="translate(503 396) rotate(4 84 -75)" d="M140.2-160.0L140.2-4.0Q140.2 0 116.3 0Q92.5 0 92.5-4.0L92.5-4.0L92.5-58.3L59.5-58.3L59.5-4.0Q59.5 0 35.6 0Q11.8 0 11.8-4.0L11.8-4.0L11.8-160.5Q11.8-165.4 35.6-165.4Q59.5-165.4 59.5-160.5L59.5-160.5L59.5-105.0L92.5-105.0L92.5-160.0Q92.5-163.3 104.3-164.7L104.3-164.7Q110.4-165.2 116.3-165.2L116.3-165.2L128.4-164.7Q140.2-163.3 140.2-160.0L140.2-160.0Z"/>
+    </g></defs>
+    <use href="#letters" y="16" fill="#ff3f5e" stroke="#ff3f5e" stroke-width="40"/>
+    <use href="#letters" fill="#2b1c5c" stroke="#2b1c5c" stroke-width="40"/>
+    <use href="#letters" fill="url(#letter)"/>
+  </svg>
+  <div class="track"><div class="fill"></div></div>
+</div>
+<div id="hud" hidden>
+  <div class="plate score"><small>SCORE</small><span id="score"></span></div>
+  <div class="plate coins"><i class="coin"></i><span id="coins"></span></div>
+  <button class="round" id="pause" aria-label="Pause"><i data-icon="Pause"></i></button>
+</div>
+<div id="powers"></div>
+<div id="gauge" hidden>
+  <div class="track"><div class="ghost"></div><div class="fill"></div></div>
+  <i data-icon="Flame"></i><span>FEVER</span>
+</div>
+<div id="bonus"></div>
+<div id="banner"></div>
+<div id="menu">
+  <div id="topbar">
+    <div class="plate" id="wallet"><i class="coin"></i><span id="balance"></span></div>
+    <div class="plate" id="record"><small>BEST</small><span id="best"></span></div>
+    <button class="round" id="mute"></button>
+  </div>
+  <header>
+    <div id="sub"></div>
+    <h1 id="title"></h1>
+    <dl id="stats"></dl>
+  </header>
+  <footer>
+    <div id="picker">
+      <button class="round" id="previous" aria-label="Previous runner"><i data-icon="ChevronLeft"></i></button>
+      <div><strong id="runner"></strong><small id="note"></small></div>
+      <button class="round" id="next" aria-label="Next runner"><i data-icon="ChevronRight"></i></button>
+    </div>
+    <button id="play"></button>
+    <button id="home">CHANGE RUNNER</button>
+    <div class="keys">
+      <span><kbd>←</kbd><kbd>→</kbd>Lane</span>
+      <span><kbd>↑</kbd>Jump</span>
+      <span><kbd>↓</kbd>Slide</span>
+      <span><kbd>P</kbd>Pause</span>
+    </div>
+    <div class="swipes">Swipe to change lane, jump and slide</div>
+  </footer>
+  <div id="credit">
+    <span>Made by Vasu Garg</span>
+    <a href="https://github.com/VasuGarg07" target="_blank" rel="noopener noreferrer" aria-label="Vasu Garg on GitHub" data-brand="github"></a>
+    <a href="https://x.com/_vasugarg_" target="_blank" rel="noopener noreferrer" aria-label="Vasu Garg on X" data-brand="x"></a>
+  </div>
+</div>
+<script type="module">requestAnimationFrame(() => setTimeout(() => import('/src/main.js')))</script>
+</body>
+</html>
