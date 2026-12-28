@@ -76,8 +76,6 @@ An early Okinawa coast can be previewed at http://localhost:5173/?stage=okinawa.
 
 ## Credits
 
-Made by Vasu Garg: [GitHub](https://github.com/VasuGarg07), [X](https://x.com/_vasugarg_)
-
 - Characters: VRoid Project sample models, CC0
 - Materials and sky lighting: [Poly Haven](https://polyhaven.com), CC0
 - Manga effects: [Sakuga VFX](https://github.com/finktheartist/sakuga-vfx) by Justin Finkelman, MIT
