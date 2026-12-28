@@ -68,7 +68,7 @@ function layer(material, z, order) {
 layer(backdrop, -200, -3);
 layer(cloudLayer, -199, -2);
 
-const horizons = new Map();
+const horizons = new Map(), clouds = new Map();
 function horizonOf(stage) {
   const mesh = layer(flat(paint(2800, 700, stage.paintHorizon), { fog: false, depthWrite: false, transparent: true }), -198, -1);
   const { uv } = mesh.geometry.attributes;
@@ -77,7 +77,8 @@ function horizonOf(stage) {
 }
 
 export function showSky(stage, dt) {
-  if (!cloudLayer.uniforms.tClouds.value) cloudLayer.uniforms.tClouds.value = makeClouds();
+  if (!clouds.has(stage)) clouds.set(stage, makeClouds(stage.clouds));
+  cloudLayer.uniforms.tClouds.value = clouds.get(stage);
   if (!horizons.has(stage)) horizons.set(stage, horizonOf(stage));
   for (const [owner, mesh] of horizons) {
     mesh.visible = owner === stage;

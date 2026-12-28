@@ -5,13 +5,14 @@ import { travel } from './ui/travel.js';
 import { render } from './core/view.js';
 import { showMenuCamera, followPlayer, shakeCamera } from './core/camera.js';
 import { updateSea } from './world/sea.js';
-import { wetRoad } from './core/roadReflections.js';
+import { wetRoad, setMirror } from './core/roadReflections.js';
 import { updateSpeedPass, impactKick } from './core/speedPass.js';
 import { sounds } from './audio/sounds.js';
 import { playMusic, pauseMusic, resumeMusic, muffleMusic, quickenMusic, feverMusic } from './audio/music.js';
 import { toggleMute } from './audio/mute.js';
 import { celebrate } from './ui/celebrate.js';
 import { lightWorld, setMood } from './world/environment.js';
+import { bringToLife, updateLife } from './world/life.js';
 import { setWeather, driftWeather, kickPetals } from './world/weather.js';
 import { resetTrack, scrollTrack, animatePickups, thingsTouching, steamingCarts, districtHere, remove, smash } from './world/track.js';
 import { burst, dust, sparks, setDust, updateEffects } from './world/effects.js';
@@ -45,6 +46,8 @@ function rollWeather() {
   setWeather(weather);
   setMood({ ...stage.mood, ...weather.mood });
   setDust(stage.dust);
+  setMirror(stage.mirror);
+  bringToLife(stage);
 }
 
 const wetness = () => weather.wet ?? run.district.wet ?? 0;
@@ -342,6 +345,7 @@ export function frame(realDt) {
   }
   if (state !== 'pause') {
     lightWorld(run.stage, realDt);
+    updateLife(dt, state === 'run' ? run.move : 0, player.position, weather.kind);
     updateSea(dt, run.distance, run.stage.sea);
     updateEffects(dt, state === 'run' ? run.move : 0, steamingCarts());
     updateSpeedPass(dt, state === 'run' ? (run.fever ? 1.4 : 0.25 + rush() * 0.75) : 0, state === 'run' && run.fever > 0);

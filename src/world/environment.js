@@ -5,6 +5,8 @@ import { dimRooms } from '../art/surfaces.js';
 import { showSky } from './sky.js';
 import { tickClock, light } from './clock.js';
 import { dimLamps } from '../art/shapes.js';
+import { setMist } from '../core/roadReflections.js';
+import { setLens } from '../core/lensPass.js';
 import { shadeWeather } from './weather.js';
 
 scene.fog = new THREE.Fog('#000000', 40, 150);
@@ -54,6 +56,8 @@ export function setMood(next = {}) {
 export function lightWorld(stage, dt) {
   tickClock(dt);
   applyMood();
+  setMist(light.fog, dt, mood.mist);
+  setLens((mood.lens ?? 0) * light.lamps);
   showSky(stage, dt);
   scene.fog.color.copy(light.fog);
   scene.background.copy(light.skyTop);

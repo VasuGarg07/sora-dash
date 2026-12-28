@@ -4,6 +4,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { camera, frameCamera } from './camera.js';
 import { roadReflections } from './roadReflections.js';
+import { lensPass } from './lensPass.js';
 import { speedPass } from './speedPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
@@ -22,6 +23,7 @@ const composer = new EffectComposer(renderer, target);
 composer.addPass(new RenderPass(scene, camera));
 composer.addPass(roadReflections);
 composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.28, 0.5, 1.15));
+composer.addPass(lensPass);
 composer.addPass(speedPass);
 composer.addPass(new OutputPass());
 

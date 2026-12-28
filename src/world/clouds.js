@@ -71,7 +71,9 @@ const material = new THREE.ShaderMaterial({
     }`,
 });
 
-export function makeClouds() {
+export function makeClouds({ low = 34, cover = 0.8 } = {}) {
+  material.uniforms.low.value = low;
+  material.uniforms.cover.value = cover;
   const target = new THREE.WebGLRenderTarget(WIDTH, HEIGHT, { type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
   target.texture.wrapS = THREE.RepeatWrapping;
   const quad = new FullScreenQuad(material);
