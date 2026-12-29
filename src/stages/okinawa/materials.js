@@ -173,7 +173,7 @@ function paintWood(c, w, h) {
 const sand = repeating(1024, 1024, paintSand);
 const limewash = repeating(1024, 1024, paintLimewash);
 const paving = repeating(1024, 1024, paintPaving);
-addSurface('okinawaPaving', { ...plain({ map: paving, bumpMap: paving, bumpScale: 4, roughness: 0.62 }), metres: 6 });
+addSurface('okinawaPaving', { ...plain({ map: paving, bumpMap: paving, bumpScale: 4, roughness: 0.92 }), metres: 6 });
 addSurface('okinawaWetSand', plain({ roughness: 0.12, metalness: 0.25, envMapIntensity: 1.5 }));
 addSurface('okinawaTile', plain({ map: repeating(64, 768, paintTiles), roughness: 0.7 }));
 addSurface('okinawaSand', { ...plain({ map: sand, bumpMap: sand, bumpScale: 1.5, roughness: 0.95 }), metres: 6 });
