@@ -1,8 +1,8 @@
-import { box, soft, cyl, lathe, lampGlow, group, wire, sign, lantern } from '../../art/shapes.js';
+import { box, soft, cyl, lathe, group, wire, sign, lantern } from '../../art/shapes.js';
 import { on, glow } from '../../art/surfaces.js';
 import { darkIron, timber, planks } from './materials.js';
 import { snowCap, snowball } from './snow.js';
-import { twinkle } from './moving.js';
+import { twinkle, bloom } from './moving.js';
 import { pick } from '../../art/random.js';
 
 const flame = glow('#ffc061', 1.35);
@@ -18,8 +18,8 @@ export function gasLamp(g, x, z, base = 0.3) {
   cyl(head, 0.09, 0.34, 0.24, darkIron, 0, 0.7, 0, 6);
   snowCap(head, 0.74, 0.3, 0.74, 0, 0.68, 0);
   soft(g, 0.8, 0.05, 0.05, darkIron, x, base + 3.1, z, 0.02);
-  lampGlow(g, 2.2, 2.2, x, base + 3.75, z + 0.3, 0.42);
-  lampGlow(g, 5.4, 6.4, x - Math.sign(x) * 1, 0.026, z, 0.4, true);
+  bloom(g, 3.4, 3.4, x, base + 3.75, z + 0.3, '#ffa844', 0.75);
+  bloom(g, 6.4, 7.4, x - Math.sign(x) * 1.3, 0.026, z, '#ff9a3c', 0.5, true);
 }
 
 export function timberLamp(g, side, z) {
@@ -29,8 +29,8 @@ export function timberLamp(g, side, z) {
   cyl(g, 0.05, 0.05, 0.8, timber(), x - side * 0.28, 3.6, z, 8).rotation.z = side * 0.8;
   snowCap(g, 1.4, 0.24, 0.36, x - side * 0.4, 3.95, z);
   lantern(g, x - side * 0.8, 3.3, z, 0.24);
-  lampGlow(g, 1.9, 1.9, x - side * 0.8, 3.3, z + 0.3, 0.4);
-  lampGlow(g, 5, 6, x - side * 1.3, 0.026, z, 0.38, true);
+  bloom(g, 3, 3, x - side * 0.8, 3.3, z + 0.3, '#ff9a40', 0.7);
+  bloom(g, 6, 7, x - side * 1.3, 0.026, z, '#ff9a3c', 0.5, true);
 }
 
 export function arrowPole(g, side, z) {

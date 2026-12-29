@@ -5,6 +5,8 @@ import { on, glow } from '../../art/surfaces.js';
 import { rand } from '../../art/random.js';
 import { CHUNK, LANE, ROAD_HALF, WALK_EDGE } from '../../config.js';
 import { snow, packedSnow, darkIron } from './materials.js';
+import { lampLit } from './moving.js';
+import { overhead } from './lights.js';
 import { bumpy, snowField, snowCap } from './snow.js';
 
 const PX = 70;
@@ -25,11 +27,12 @@ const paintRoad = (seed, crossing) => paint(ROAD_HALF * 2 * PX, CHUNK * PX, (c, 
     const rut = smoothstep(0.3 - Math.abs(inLane - 0.62), 0, 0.24);
     const ownPatch = bumpy(x * 0.6 + seed, z * 0.3) * middle;
     const zebra = crossing && z > 9.4 && z < 13;
-    let depth = 0.86 + looping(x, z, 5, 0.6) * 0.28 + looping(x, z, 30, 2.6) * 0.2 + ownPatch * 0.25 - rut * (0.6 + looping(x, z, 60, 0.9) * 0.34);
-    if (crossing) depth -= 0.45 * smoothstep(2.5 - Math.abs(z - 11.2) + looping(x, z, 80, 1.4) * 0.6, 0, 1.1);
+    const ridge = smoothstep(Math.abs(x - lane * LANE), 0.82, 1.2), edge = smoothstep(Math.abs(x), 3.05, 3.7);
+    let depth = 0.06 + ridge * 0.42 + edge * 0.8 + looping(x, z, 5, 0.5) * 0.42 + looping(x, z, 30, 2.6) * 0.2 + ownPatch * 0.3 - rut * 0.24;
+    if (crossing) depth -= 0.12 * smoothstep(2.5 - Math.abs(z - 11.2) + looping(x, z, 80, 1.4) * 0.6, 0, 1.1);
     const tread = rut * 0.05 * Math.sign(Math.sin((z + Math.abs(inLane - 0.62)) * 38));
     const cover = smoothstep(depth + tread, 0.12, 0.42), grain = rand(-9, 9) + tread * 160;
-    const stripe = zebra && (x + ROAD_HALF - 0.5) % 0.9 < 0.48 && x > -3.4 ? 0.85 * (1 - cover) : 0;
+    const stripe = zebra && (x + ROAD_HALF - 0.5) % 0.9 < 0.48 && x > -3.4 ? (1 - cover) * (0.5 + 0.3 * bumpy(x * 1.4, z * 0.7 + 40)) : 0;
     const i = (py * w + px) * 4, whiten = smoothstep(depth, 0.3, 0.95);
     for (let k = 0; k < 3; k++) image.data[i + k] = lerp(lerp(slush[k], fresh[k], whiten) + grain, marking[k], stripe);
     image.data[i + 3] = 255 * Math.max(cover * 0.97, stripe);
@@ -65,11 +68,13 @@ function signal(g, side) {
   lampGlow(lights, 0.9, 0.9, 0, -0.45, 0.2, 0.2);
 }
 
-export const road = (seed, crossing) => (g) => {
-  pane(g, ROAD_HALF * 2, CHUNK, on('asphalt', '#8890a4'), 0, 0, 0).rotation.x = -Math.PI / 2;
+export const road = (seed, crossing, strung) => (g) => {
+  pane(g, ROAD_HALF * 2, CHUNK, on('asphalt', '#7c8cb0'), 0, 0, 0).rotation.x = -Math.PI / 2;
   const cover = decal(g, paintRoad(seed, crossing), ROAD_HALF * 2, CHUNK, 0, 0.004, 0);
   cover.rotation.x = -Math.PI / 2;
   cover.material.roughness = 0.85;
+  lampLit(cover.material, true);
+  if (strung) overhead(g, strung === 'festival' ? 0.5 : -0.5, strung);
   for (const side of [-1, 1]) {
     const edges = (a, b) => (side > 0 ? [a, b] : [-b, -a]);
     snowField(g, ...edges(3.72, 5.5), CHUNK, snow, bank(crossing), 72);

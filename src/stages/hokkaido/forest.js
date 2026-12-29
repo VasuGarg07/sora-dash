@@ -4,8 +4,9 @@ import { pick, rand } from '../../art/random.js';
 import { timber, planks, stone } from './materials.js';
 import { snowCap, snowball } from './snow.js';
 import { facing, nearEnd, gabled, litWindow, door, chimney } from './buildings.js';
-import { arrowPole, hangingBoard, gasLamp, snowman } from './street.js';
+import { arrowPole, hangingBoard, gasLamp, snowman, timberLamp } from './street.js';
 import { fir, birch } from './trees.js';
+import { candleRow, snowLantern } from './lights.js';
 import { land } from './ground.js';
 
 function logCabin(g, side, z) {
@@ -77,7 +78,11 @@ function buildSide(g, side) {
   const cabinAt = Math.random() < 0.55 ? pick([-5, 5]) : null;
   woods(g, side, cabinAt);
   boulders(g, side);
-  arrowPole(g, side, 1);
+  arrowPole(g, side, 10);
+  for (const z of [-6, 6]) timberLamp(g, side, z);
+  candleRow(g, side, 5.15, 0.32, 3);
+  for (const z of [-9, 2.6]) snowLantern(g, side * 6.1, z);
+  birch(g, side * 6.9, 0.2, -3.4, 40);
   if (cabinAt) {
     logCabin(g, side, cabinAt);
     woodpile(g, side * 7, cabinAt - side * 4.2);
@@ -90,4 +95,4 @@ function buildSide(g, side) {
   }
 }
 
-export const forest = { name: 'snowy forest', wet: 0.15, buildSide };
+export const forest = { name: 'snowy forest', wet: 0.85, buildSide };

@@ -5,6 +5,7 @@ import { on } from '../../art/surfaces.js';
 import { rand } from '../../art/random.js';
 import { emit } from '../../world/particles.js';
 import { passTime } from './moving.js';
+import { makeAurora } from './aurora.js';
 
 const orange = on('fabric', '#d8641c'), cream = on('fabric', '#f4e4cc'), dark = on('fabric', '#2a1c1c');
 const CRANES = 7;
@@ -87,16 +88,37 @@ function dropSnow() {
   });
 }
 
+function blowPowder() {
+  const side = Math.sign(rand(-1, 1)), z = -rand(10, 40);
+  for (let i = 0; i < 12; i++) emit({
+    at: [side * rand(6.6, 8), rand(7.5, 10), z + rand(-2, 2)], velocity: [rand(1.2, 2.6), rand(-0.5, 0.4), rand(-0.4, 0.4)],
+    life: rand(1.4, 2.4), size: rand(0.1, 0.5), grow: 0.6, tint: '#dce8fa', alpha: 0.32, gravity: 0.5, drag: 0.3,
+  });
+}
+
+function breathe({ x, y, z }) {
+  for (let i = 0; i < 3; i++) emit({
+    at: [x + rand(-0.05, 0.12), y + 1.5, z - 0.3], velocity: [rand(0.1, 0.5), rand(0.2, 0.5), rand(0.6, 1.6)],
+    life: rand(0.4, 0.7), size: rand(0.1, 0.18), grow: 0.7, tint: '#e8f0ff', alpha: 0.2, drag: 1.5,
+  });
+}
+
 export function life(place) {
-  const creatures = [makeFox(place), makeCranes(place)];
-  let time = 0, dropIn = 2;
-  return ({ dt, move, light }) => {
+  const creatures = [makeFox(place), makeCranes(place), makeAurora(place)];
+  let time = 0, dropIn = 2, breathIn = 1;
+  return ({ dt, move, runner, light }) => {
     time += dt;
     passTime(dt, light);
     creatures.forEach((creature) => creature({ time, dt, move, light }));
+    breathIn -= dt;
+    if (breathIn < 0 && move) {
+      breathIn = 1.1;
+      breathe(runner);
+    }
     dropIn -= dt;
     if (dropIn > 0) return;
-    dropIn = rand(1.2, 3.2);
+    dropIn = rand(0.8, 2);
     dropSnow();
+    blowPowder();
   };
 }

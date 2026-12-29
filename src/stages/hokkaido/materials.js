@@ -194,16 +194,26 @@ addSurface('hokkaidoSnow', { ...plain({ map: snowMap, bumpMap: snowGrain, bumpSc
 addSurface('hokkaidoStone', { ...plain({ map: stoneMap, bumpMap: stoneMap, bumpScale: 4, roughness: 0.9 }), metres: 4.4 });
 addSurface('hokkaidoPlanks', { ...plain({ map: plankMap, bumpMap: plankMap, bumpScale: 3, roughness: 0.8 }), metres: 1.9 });
 addSurface('hokkaidoBirch', { ...plain({ map: birchMap, roughness: 0.9 }), metres: 1.4 });
-addSurface('hokkaidoIce', plain({ roughness: 0.08, envMapIntensity: 1.6, emissive: '#2a6a9c', emissiveIntensity: 0.22 }));
+addSurface('hokkaidoIce', plain({ roughness: 0.08, envMapIntensity: 1.6, emissive: '#2a6a9c', emissiveIntensity: 0.05 }));
 addSurface('hokkaidoFir', { material: leafMaterial(paintBough), gain: 1 });
 addSurface('hokkaidoTwigs', { material: leafMaterial(paintTwigs), gain: 1 });
 addSurface('hokkaidoClump', { material: leafMaterial(paintClump), gain: 1 });
 addSurface('hokkaidoGlass', { material: lightbox(glassShelves, 1.05), atlas: [2, 1] }, true);
 addSurface('hokkaidoWater', plain({ map: water(false), emissiveMap: water(true), emissive: '#ffffff', emissiveIntensity: 1, roughness: 0.6, envMapIntensity: 0.12 }), true);
 
-export const snow = on('hokkaidoSnow', '#c3d3ea');
+const halo = paint(64, 64, (c) => {
+  const fade = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+  for (const [at, level] of [[0, 1], [0.12, 0.62], [0.35, 0.22], [0.65, 0.06], [1, 0]]) fade.addColorStop(at, `rgba(255,255,255,${level})`);
+  c.fillStyle = fade;
+  c.fillRect(0, 0, 64, 64);
+});
+addSurface('hokkaidoHalo', { gain: 1, unlit: true, material: new THREE.MeshBasicMaterial({
+  map: halo, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide,
+}) });
+
+export const snow = on('hokkaidoSnow', '#b8cdec');
 export const packedSnow = on('hokkaidoSnow', '#a9bcd8');
-export const ice = on('hokkaidoIce', '#5cacdc');
+export const ice = on('hokkaidoIce', '#8cb8d4');
 export const stone = (color = '#c8beb0') => on('hokkaidoStone', color);
 export const planks = (color = '#8a5a38') => on('hokkaidoPlanks', color);
 export const timber = (color = '#7a4c30') => ({ surface: 'bark', color, strength: 1.4 });

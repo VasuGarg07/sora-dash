@@ -1,13 +1,14 @@
 import * as THREE from 'three';
-import { add, box, soft, cyl, pane, group, wire, outlineShape } from '../../art/shapes.js';
+import { add, box, soft, cyl, group, wire, outlineShape } from '../../art/shapes.js';
 import { on } from '../../art/surfaces.js';
 import { pick, rand } from '../../art/random.js';
-import { CHUNK } from '../../config.js';
 import { planks, stone, timber, iron, darkIron, snow } from './materials.js';
 import { snowCap, snowField } from './snow.js';
 import { facing, nearEnd, gabled, litWindow, door, chimney } from './buildings.js';
+import { townhouse } from './townhouses.js';
+import { candleRow, foodStall } from './lights.js';
 import { timberLamp, hangingBoard, snowman, bulbs } from './street.js';
-import { fir, festiveFir } from './trees.js';
+import { fir, festiveFir, birch } from './trees.js';
 import { land } from './ground.js';
 import { riding, CHAIR_GAP } from './moving.js';
 
@@ -53,7 +54,7 @@ function skiRack(g, side, z) {
 }
 
 function lodge(g, side, z, width) {
-  const wide = width - 1, deep = 7, tall = 5.6, rise = wide * 0.42, lot = facing(g, side, z, 8);
+  const wide = width - 1, deep = 7, tall = 5.6, rise = wide * rand(0.34, 0.6), lot = facing(g, side, z, 8);
   gabled(lot, { wide, deep, tall, rise, wall: planks(pick(['#b0703c', '#8c5030', '#c48850', '#7c4a38'])), roof: planks('#4a3630'), snowy: 0.75, overhang: 0.9 });
   soft(lot, wide + 0.16, 2.9, deep + 0.16, stone('#b4aca4'), 0, 1.45, -deep / 2, 0.04);
   const face = group(lot, 0, 0, 0.1), end = nearEnd(lot, side, wide + 0.16, deep);
@@ -137,16 +138,19 @@ function buildSide(g, side) {
     lodge(g, side, -flip * 6.8, 9.6);
     skiRack(g, side, -flip * 3.4);
   } else {
-    lodge(g, side, 6, 10.4);
-    lodge(g, side, -6, 9.6);
-    fir(g, side * 11, 0.2, 0.2, 9);
+    const at = pick([-6, 6]);
+    lodge(g, side, at, 10.4);
+    townhouse(g, side, -at, 10.6, 7.5, { floors: pick([1, 2]), kind: pick(['eaves', 'gable', 'tower']) });
     skiRack(g, side, 9.4);
     skiRack(g, side, -2.4);
   }
   for (const z of [-6, 6]) timberLamp(g, side, z);
   bulbs(g, [side * 4.6, 4, -6], [side * 4.6, 4, 6], 0.5);
+  candleRow(g, side, 5.15, 0.32);
+  birch(g, side * 5.95, 0.2, -0.6, 60);
+  foodStall(g, side, pick([8.8, 4]));
   snowman(g, side * 6.2, 0.2, 2.2, 1.25, pick(bright));
   festiveFir(g, side * 6.4, 0.2, -10, 2.6);
 }
 
-export const ski = { name: 'ski village', wet: 0.2, buildSide };
+export const ski = { name: 'ski village', wet: 0.9, buildSide };

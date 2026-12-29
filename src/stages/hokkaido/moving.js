@@ -1,15 +1,39 @@
 import * as THREE from 'three';
-import { add } from '../../art/shapes.js';
+import { add, pane } from '../../art/shapes.js';
 import { addSurface, on, plain, surfaces } from '../../art/surfaces.js';
 import { rand } from '../../art/random.js';
 import './materials.js';
 
 export const CHAIR_GAP = 4.5;
-const time = { value: 0 }, smokeTint = { value: new THREE.Color() };
+const time = { value: 0 }, smokeTint = { value: new THREE.Color() }, lampLevel = { value: 1 };
 
 export function passTime(dt, light) {
   time.value += dt;
-  smokeTint.value.copy(light.cloudLit).multiplyScalar(0.8);
+  smokeTint.value.copy(light.cloudLit).lerp(lampTint, light.lamps * 0.3).multiplyScalar(0.8);
+  lampLevel.value = light.lamps;
+  surfaces.hokkaidoHalo.material.color.setScalar(0.08 + 0.92 * light.lamps);
+}
+
+const lampTint = new THREE.Color('#ffb06a');
+
+export function lampLit(material, flat = false) {
+  const before = material.onBeforeCompile, key = material.customProgramCacheKey();
+  material.onBeforeCompile = (shader, renderer) => {
+    before.call(material, shader, renderer);
+    shader.uniforms.lampLevel = lampLevel;
+    shader.vertexShader = `varying vec3 vHome;\n${shader.vertexShader}`
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvHome = ${flat ? 'vec3(position.x, 0.0, -position.y)' : 'position'};`);
+    shader.fragmentShader = `uniform float lampLevel;\nvarying vec3 vHome;\n${shader.fragmentShader}`.replace('#include <opaque_fragment>', `
+      float warmth = 0.0;
+      for (float s = -1.0; s <= 1.0; s += 2.0) {
+        vec3 toLamp = vec3(s * 4.2 - vHome.x, 3.7 - vHome.y, 6.0 - mod(vHome.z, 12.0));
+        float facing = max(0.0, dot(normal, normalize((viewMatrix * vec4(toLamp, 0.0)).xyz)));
+        warmth += (0.05 + 0.95 * facing) / (1.0 + dot(toLamp, toLamp) * 0.15);
+      }
+      outgoingLight += diffuseColor.rgb * vec3(1.0, 0.5, 0.17) * warmth * lampLevel * 2.6;
+      #include <opaque_fragment>`);
+  };
+  material.customProgramCacheKey = () => `${key}-lamplit-${flat}`;
 }
 
 function animated(name, surface, vertex, fragment) {
@@ -36,6 +60,13 @@ animated('hokkaidoSnow', surfaces.hokkaidoSnow, '', `
   float glint = step(0.992, spark) * pow(0.5 + 0.5 * sin(clock * 2.0 + spark * 5000.0), 6.0) * smoothstep(20.0, 4.0, length(vViewPosition));
   outgoingLight += glint * reflectedLight.directDiffuse * 1.6;`);
 
+for (const name of ['Snow', 'Stone', 'Planks', 'Birch', 'Fir', 'Twigs', 'Clump']) lampLit(surfaces[`hokkaido${name}`].material);
+
+export function bloom(p, w, h, x, y, z, color, power, onGround = false) {
+  const mesh = pane(p, w, h, { surface: 'hokkaidoHalo', color, strength: power }, x, y, z);
+  if (onGround) mesh.rotation.x = -Math.PI / 2;
+}
+
 addSurface('hokkaidoSmoke', { gain: 1, unlit: true, material: new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, vertexColors: true, uniforms: { clock: time, tint: smokeTint },
   vertexShader: `
@@ -46,9 +77,9 @@ addSurface('hokkaidoSmoke', { gain: 1, unlit: true, material: new THREE.ShaderMa
       vUv = uv;
       seed = color.r;
       age = fract(clock * 0.11 + seed);
-      vec3 at = position + vec3(age * age * 2.6 + sin(clock * 0.7 + age * 5.0) * 0.25 * age, age * 4.6, age * 0.6);
+      vec3 at = position + vec3(age * age * 2.6 + sin(clock * 0.7 + age * 5.0) * 0.25 * age, age * 4.6, age * 0.6) * color.g;
       vec4 view = modelViewMatrix * vec4(at, 1.0);
-      view.xy += (uv - 0.5) * (0.7 + age * 2.8);
+      view.xy += (uv - 0.5) * (0.7 + age * 2.8) * color.g;
       gl_Position = projectionMatrix * view;
     }`,
   fragmentShader: `
@@ -71,12 +102,12 @@ addSurface('hokkaidoSmoke', { gain: 1, unlit: true, material: new THREE.ShaderMa
     }`,
 }) });
 
-export function smoke(p, x, y, z) {
+export function smoke(p, x, y, z, size = 1) {
   const puffs = 9, start = rand(0, 1);
   for (let i = 0; i < puffs; i++) {
     const card = new THREE.PlaneGeometry(1, 1), { position } = card.attributes;
     for (let k = 0; k < 4; k++) position.setXYZ(k, 0, 0, 0);
-    card.setAttribute('color', new THREE.Float32BufferAttribute(Array(12).fill((i / puffs + start) % 1), 3));
+    card.setAttribute('color', new THREE.Float32BufferAttribute(Array(4).fill([(i / puffs + start) % 1, size, 0]).flat(), 3));
     add(p, card, on('hokkaidoSmoke'), x, y, z);
   }
 }
