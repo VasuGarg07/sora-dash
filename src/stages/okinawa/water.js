@@ -147,6 +147,7 @@ export function pourSea(place) {
     uniforms.skyLow.value.copy(light.skyLow);
     uniforms.glow.value.copy(light.sun);
     uniforms.fogColor.value.copy(light.fog);
-    uniforms.sun.value.set(0.22, Math.max(18, light.sunHeight, light.moonHeight) / 200, -1).normalize();
+    const { x, y, z } = light.way;
+    uniforms.sun.value.set(x - z * 0.18, y * (1 + z * 0.62), z).normalize();
   };
 }
