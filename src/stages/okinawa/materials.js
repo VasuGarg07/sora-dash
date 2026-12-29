@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { paint } from '../../art/canvas.js';
 import { addSurface, on, plain, leafMaterial } from '../../art/surfaces.js';
-import { paintFrond } from '../../art/interiors.js';
 import { windy } from './wind.js';
 import { rand, pick } from '../../art/random.js';
 
@@ -41,6 +40,11 @@ function paintSand(c, w, h) {
     c.fillStyle = pick(['rgba(255,255,255,.55)', 'rgba(190,150,100,.3)', 'rgba(255,214,190,.5)']);
     c.fillRect(rand(0, w), rand(0, h), 2, 2);
   }
+}
+
+function paintPlain(c, w) {
+  c.fillStyle = '#ffffff';
+  c.fillRect(0, 0, w, w);
 }
 
 function paintBracts(c, w) {
@@ -181,7 +185,7 @@ addSurface('okinawaCord', { ...plain({ roughness: 1 }), unlit: true });
 addSurface('okinawaWood', { ...plain({ map: repeating(256, 512, paintWood), roughness: 0.8 }), metres: 1.2 });
 addSurface('okinawaLimewash', { ...plain({ map: limewash, bumpMap: limewash, bumpScale: 2, roughness: 0.85 }), metres: 5 });
 addSurface('okinawaBracts', windy({ material: leafMaterial(paintBracts) }, 0.09));
-addSurface('okinawaFrond', windy({ material: leafMaterial(paintFrond) }, 0.13));
+addSurface('okinawaFrond', windy({ material: leafMaterial(paintPlain) }, 0.13));
 addSurface('okinawaCloth', windy(plain({ roughness: 1, side: THREE.DoubleSide }), 0.08));
 addSurface('okinawaHibiscus', { material: leafMaterial(paintHibiscus) });
 addSurface('okinawaBroadLeaf', { material: leafMaterial(paintBroadLeaf) });

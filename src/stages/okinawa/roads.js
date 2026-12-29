@@ -63,11 +63,13 @@ const paintMarkings = (crossing) => paint(ROAD_HALF * 2 * PX, CHUNK * PX, (c, w,
 
 let markings;
 
-function glassLamp(p, side, z) {
-  const x = side * 4.42, post = timber('#d8a468');
-  cyl(p, 0.07, 0.1, 4.1, post, x, 2.1, z, 10);
-  cyl(p, 0.2, 0.24, 0.3, coral(), x, 0.28, z, 10);
-  soft(p, 1, 0.09, 0.09, post, x - side * 0.4, 3.95, z, 0.02);
+function glassLamp(p, side, z, post) {
+  const x = side * 4.42, wood = timber('#d8a468');
+  if (post) {
+    cyl(p, 0.07, 0.1, 4.1, wood, x, 2.1, z, 10);
+    cyl(p, 0.2, 0.24, 0.3, coral(), x, 0.28, z, 10);
+  }
+  soft(p, 1, 0.09, 0.09, wood, x - side * 0.4, 3.95, z, 0.02);
   const lx = x - side * 0.75, color = pick(['#ff9c20', '#10bcc4', '#ff6430']);
   cyl(p, 0.012, 0.012, 0.35, '#3c2c20', lx, 3.78, z, 6);
   ball(p, 0.24, glow(color, 1.1), lx, 3.45, z);
@@ -87,9 +89,10 @@ export const road = (crossing, overhead) => (g) => {
   for (const side of [-1, 1]) {
     pane(g, width, CHUNK, bright('okinawaPaving', '#fce4c8', 1.3), side * (ROAD_HALF + width / 2), 0.15, 0).rotation.x = -Math.PI / 2;
     for (let z = -11.4; z < 12; z += 1.2) soft(g, 0.28, 0.2, 1.17, coral(), side * (ROAD_HALF + 0.12), 0.08, z, 0.05);
-    glassLamp(g, side, crossing ? 1 : 0);
   }
   utilityPole(g, -1);
+  glassLamp(g, -1, 8);
+  glassLamp(g, 1, -4, true);
   kerbStrings(g);
   overhead(g);
 };

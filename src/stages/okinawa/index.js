@@ -9,7 +9,7 @@ import districts from './districts.js';
 
 const arches = (g) => {
   flowerArch(g, -6);
-  flags(g, 4);
+  flags(g, [-4.7, 6.6, 8], [3.5, 5.2, -6]);
 };
 const mist = { density: 0, height: 2, start: 24, clear: 1 };
 

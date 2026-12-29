@@ -57,10 +57,8 @@ function guestHouses(g, side) {
 
 function beach(g, side) {
   shore(g, 4.95);
-  floatString(g, [6.9, 3, -12], [6.9, 3, 0], 0.4, 10);
-  floatString(g, [6.9, 3, 0], [6.9, 3, 12], 0.4, 10);
-  for (const z of [-12, 0]) cyl(g, 0.05, 0.07, 3.2, timber('#a87444'), 6.9, 1.5, z, 8);
-  for (const z of [-7, 4.6]) coconutPalm(g, side * rand(5.3, 6), 0.05, z + rand(-1.5, 1.5));
+  for (const z of [-9, 6]) coconutPalm(g, 5.7, 0.05, z);
+  floatString(g, [5.7, 3.2, -9], [5.7, 3.2, 6], 0.4, 14);
   const spots = [-9, -1.5, 7].sort(() => Math.random() - 0.5);
   parasol(g, rand(6.7, 7), 0.08, spots[0]);
   pick([
@@ -119,10 +117,8 @@ function shopStrip(g, side) {
 
 function harbour(g, side) {
   quay(g);
-  for (const z of [-12, 0]) {
-    cyl(g, 0.05, 0.07, 3.2, timber('#a87444'), 9.9, 1.6, z, 8);
-    floatString(g, [9.9, 3.2, z], [9.9, 3.2, z + 12], 0.4, 11);
-  }
+  cyl(g, 0.05, 0.07, 3.6, timber('#c09060'), 9.9, 1.8, 0, 8);
+  for (const s of [-1, 1]) floatString(g, [9.9, 3.5, 0], [9.9, 2.7, s * 12], 0.1, 11);
   const start = pick([-5.5, 5.5]);
   fishingBoat(g, 13.2, start);
   fishingBoat(g, rand(17.5, 19), -start * 0.7);
