@@ -18,7 +18,10 @@ export const cities = Object.entries(cards)
 
 const indexOf = (id) => cities.findIndex((city) => city.id === id && isOpen(city));
 export const chosenCity = () => Math.max(0, indexOf(asked), indexOf(asked) < 0 ? indexOf(localStorage.getItem(KEY)) : 0);
-export const rememberCity = ({ id }) => localStorage.setItem(KEY, id);
+export function rememberCity({ id }) {
+  localStorage.setItem(KEY, id);
+  fetch(`/splash/${id}.webp`).catch(() => {});
+}
 
 async function build({ id, name }) {
   const stage = await builders[`./${id}/index.js`]();

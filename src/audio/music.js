@@ -47,12 +47,19 @@ async function assembleBand() {
   loop(kick, '16n', (time, on) => on && drum.triggerAttackRelease('C1', '8n', time));
   loop(snare, '16n', (time, on) => on && clap.triggerAttackRelease('16n', time));
   loop(hat, '16n', (time, on) => on && tick.triggerAttackRelease('32n', time));
-  loop(chords.map((_, bar) => bar), '1m', (time, bar) => {
-    const eighth = Tone.Time('8n').toSeconds();
-    for (const step of chordSteps) keys.triggerAttackRelease(chords[bar], '8n', time + step * eighth, 0.6);
-    for (const [step, length] of bassSteps)
-      bass.triggerAttackRelease(bassRoots[bar], length * eighth * 0.85, time + step * eighth);
-  });
+  const everyBar = (steps, hit) => {
+    let last = -1;
+    const events = chords.flatMap((_, bar) => steps.map((step) => [{ '8n': bar * 8 + [step].flat()[0] }, { bar, step }]));
+    const part = new Tone.Part((time, { bar, step }) => {
+      if (time <= last) return;
+      last = time;
+      hit(time, bar, step);
+    }, events).start(0);
+    part.loop = true;
+    part.loopEnd = { '1m': chords.length };
+  };
+  everyBar(chordSteps, (time, bar) => keys.triggerAttackRelease(chords[bar], '8n', time, 0.6));
+  everyBar(bassSteps, (time, bar, [, length]) => bass.triggerAttackRelease(bassRoots[bar], { '8n': length * 0.85 }, time));
 
   const transport = Tone.getTransport();
   transport.bpm.value = BPM;
