@@ -150,8 +150,8 @@ function summerFields(g, side, variant) {
 }
 
 const made = new Map();
-const district = (name, wet, build) => ({
-  name, wet,
+const district = (name, build) => ({
+  name,
   buildSide(g, side) {
     const key = name + side, variant = (made.get(key) ?? 0) % 3;
     made.set(key, variant + 1);
@@ -160,8 +160,8 @@ const district = (name, wet, build) => ({
 });
 
 export default [
-  district('RICE TERRACES', 0.75, terraces),
-  district('THATCHED VILLAGE', 0.6, village),
-  district('CEDAR ROAD', 0.7, forest),
-  district('SUNFLOWER HALT', 0.5, summerFields),
+  district('RICE TERRACES', terraces),
+  district('THATCHED VILLAGE', village),
+  district('CEDAR ROAD', forest),
+  district('SUNFLOWER HALT', summerFields),
 ];

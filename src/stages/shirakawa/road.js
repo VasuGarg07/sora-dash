@@ -73,8 +73,10 @@ function verge(g) {
 
 function ground(g) {
   painted ??= paintRoad();
-  pane(g, WIDE, CHUNK, { surface: 'asphalt', color: '#c88850', strength: 1.45 }, 0, 0, 0).rotation.x = -Math.PI / 2;
-  decal(g, painted, WIDE, CHUNK, 0, 0.004, 0).rotation.x = -Math.PI / 2;
+  pane(g, WIDE, CHUNK, { surface: 'shirakawaEarth', color: '#c88850', strength: 1.45 }, 0, 0, 0).rotation.x = -Math.PI / 2;
+  const tracks = decal(g, painted, WIDE, CHUNK, 0, 0.004, 0);
+  tracks.rotation.x = -Math.PI / 2;
+  Object.assign(tracks.material, { roughness: 1, envMapIntensity: 0.35 });
   for (const side of [-1, 1]) {
     for (const [wide, d] of [[0.66, 4.05], [1.1, 5.55]]) pane(g, wide, CHUNK, on('shirakawaMeadow', '#8ca860'), side * d, 0.06, 0).rotation.x = -Math.PI / 2;
     channel(g, side);

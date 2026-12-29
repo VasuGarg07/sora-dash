@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { addSurface, plain, leafMaterial, lightbox } from '../../art/surfaces.js';
+import { surfaces, addSurface, plain, leafMaterial, lightbox } from '../../art/surfaces.js';
 import { paint } from '../../art/canvas.js';
 import { light } from '../../world/clock.js';
 import * as draw from './textures.js';
@@ -156,3 +156,7 @@ addSurface('shirakawaPollen', { gain: 1, unlit: true, material: animated(new THR
   swap(shader, 'vertexShader', 'color_vertex', '#include <color_vertex>\nvColor.rgb *= pollen * (0.6 + 0.4 * sin(time * 2.0 + normal.x * 50.0));');
   swap(shader, 'vertexShader', 'begin_vertex', '#include <begin_vertex>\ntransformed += sin(time * (0.3 + 0.4 * abs(normal.zxy)) + normal.xyz * 30.0) * vec3(0.8, 0.5, 0.8);');
 }) });
+
+const earth = surfaces.asphalt.material.clone();
+Object.assign(earth, { roughness: 1, roughnessMap: null, metalness: 0, metalnessMap: null, envMapIntensity: 0.35 });
+addSurface('shirakawaEarth', { ...surfaces.asphalt, material: earth });
