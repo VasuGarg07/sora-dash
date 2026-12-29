@@ -19,15 +19,9 @@ export const sky = {
   },
 };
 
-let usual;
-export function lowerSun(scene, light) {
-  const sun = scene.children.find(({ isDirectionalLight }) => isDirectionalLight);
-  const low = light.sunHeight > 0 ? 1 - smoothstep(light.sunHeight, 45, 100) : 0.25;
-  usual ??= sun.position.clone();
-  sun.position.set(lerp(-14, -27, low), lerp(28, 13.5, low), lerp(-26, -36, low));
-  queueMicrotask(() => sun.position.copy(usual));
-  live.sunWay.value.set(-4.4, Math.max(light.sunHeight, light.moonHeight) - 5, -200).normalize();
-  live.sunGlow.value.copy(light.sun).multiplyScalar(light.sunPower * (light.sunHeight > 0 ? lerp(0.12, 0.3, low) : 0.2));
+export function followSun(light) {
+  live.sunWay.value.copy(light.way);
+  live.sunGlow.value.copy(light.sun).multiplyScalar(light.sunPower * lerp(lerp(0.12, 0.3, light.ahead), 0.2, light.stars));
   live.lamps.value = light.lamps;
-  live.pollen.value = low * smoothstep(light.sunPower, 1.4, 2.6);
+  live.pollen.value = light.ahead * smoothstep(light.sunPower, 1.6, 2.6);
 }

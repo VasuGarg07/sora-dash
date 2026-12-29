@@ -16,9 +16,9 @@ const riceTones = ['#7cb648', '#94c654', '#68a03c'];
 function paddy(g, side, from, to, base, level, index) {
   ribbon(g, side, bank, [...(index ? [] : [[from - 1.15, 0.055]]), [from, index ? base - 0.05 : 0.055], [from + 0.3, level + 0.13], [from + 0.6, level + 0.13], [from + 0.85, level - 0.05]], index);
   ribbon(g, side, on('shirakawaPaddy'), [[from + 0.75, level], [to + 0.7, level]], index);
-  for (const end of [-1, 1]) box(g, to - from + 0.3, level + 0.13, 0.4, bank, side * ((from + to) / 2 + 0.45 + bend(12, index)), (level + 0.13) / 2, end * 11.75);
+  if (level) for (const end of [-1, 1]) box(g, to - from, level - 0.04, 0.1, bank, side * ((from + to) / 2 + 0.6 + bend(12, index)), level / 2 - 0.03, end * 11.94);
   const rice = [], tufts = [];
-  for (let d = from + (index ? 1.7 : 3.4); d < to + 0.1; d += 1.15) for (let z = -11.2; z < 11.3; z += 0.5) for (let k = 0; k < 1; k++)
+  for (let d = from + (index ? 1.7 : 3.4); d < to + 0.1; d += 1.15) for (let z = -11.75; z < 12; z += 0.5) for (let k = 0; k < 1; k++)
     rice.push(standing(side * (d + bend(z, index) + rand(-0.03, 0.03)), level, z + rand(-0.03, 0.03), rand(0.15, 0.21), pick(riceTones)));
   for (let i = 0; i < 190; i++) {
     const z = rand(-12, 12), in_ = rand(0, 0.62);

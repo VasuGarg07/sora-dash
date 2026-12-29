@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { rand, pick } from '../../art/random.js';
 import { live } from './surfaces.js';
-import { lowerSun } from './daylight.js';
+import { followSun } from './daylight.js';
 
 const { smoothstep } = THREE.MathUtils;
 const REACH = 62;
@@ -64,8 +64,8 @@ export const life = (mist) => (place) => {
     live.time.value = time;
     live.night.value = light.stars;
     live.day.value = 0.28 + 0.72 * Math.min(1, light.sunPower / 2);
-    lowerSun(place.parent, light);
-    const sunLow = 1 - smoothstep(light.sunHeight, 50, 95), dawn = smoothstep(light.lamps, 0.06, 0.28) * (1 - smoothstep(light.lamps, 0.32, 0.45));
+    followSun(light);
+    const sunLow = light.ahead, dawn = smoothstep(light.lamps, 0.06, 0.28) * (1 - smoothstep(light.lamps, 0.32, 0.45));
     mist.density = 0.006 + 0.014 * sunLow + 0.035 * dawn;
     const out = weather === 'rain' ? 0 : 1 - smoothstep(light.stars, 0.5, 0.8);
 
