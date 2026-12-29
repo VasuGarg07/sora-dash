@@ -52,7 +52,7 @@ function rollWeather() {
   bringToLife(stage);
 }
 
-const wetness = () => weather.wet ?? run.district.wet ?? 0;
+const wetness = () => weather.wet ?? 0;
 
 function reset() {
   run = { distance: 0, points: 0, active: noPowers(), speed: START_SPEED, coins: 0, tempo: 1, goalTempo: 1, fever: 0, auraIn: 0, safe: 0, stage };

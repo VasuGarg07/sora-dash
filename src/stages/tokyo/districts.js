@@ -17,20 +17,17 @@ const neon = {
 const districts = [
   {
     name: 'SHOPPING STREET',
-    wet: 0.55,
     plots: { P: [['m', 's', 'a', 'P'], ['s', 'm', 'l', 'P'], ['l', 'm', 's'], ['m', 'a', 'm', 's']] },
     raise: (g, side, z, width) => building(g, side, z, width, shopping),
   },
   {
     name: 'NEON STRIP',
-    wet: 1,
     plots: { P: [['s', 's', 'a', 'P'], ['m', 'a', 's', 'P'], ['s', 'm', 's', 'P'], ['m', 'm', 'a']] },
     raise: (g, side, z, width) => building(g, side, z, width, neon),
     kerb: { K: [['T', '_', '_', 'h', 'K'], ['h', '_', 'h', '_', '_', 'K'], ['_', 'T', '_', '_', 'K']] },
   },
   {
     name: 'QUIET STREETS',
-    wet: 0.4,
     plots: { P: [['m', 'l', 'P'], ['s', 'm', 'P'], ['l', 's', 'P'], ['m', 'm', 'P']] },
     raise: house,
     kerb: { K: [['T', 'T', 'K'], ['T', 'h', 'T', 'K'], ['T', 'H', 'K']] },
@@ -38,7 +35,6 @@ const districts = [
   },
   {
     name: 'GLASS TOWERS',
-    wet: 0.6,
     plots: { P: [['l', 'l', 'P'], ['m', 'l', 's'], ['l', 'm', 's']] },
     raise: officeTower,
     kerb: { K: [['T', 'H', '_', 'K'], ['H', 'T', 'T', '_', 'K'], ['T', 'h', 'T', '_', 'K']] },
