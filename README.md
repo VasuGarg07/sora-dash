@@ -36,8 +36,8 @@ Locked cities can be visited from the menu before buying them.
 ## Installation
 
 ```sh
-git clone https://github.com/VasuGarg07/anime-gacha-runner.git
-cd anime-gacha-runner
+git clone https://github.com/VasuGarg07/sora-dash.git
+cd sora-dash
 npm install
 ```
 
