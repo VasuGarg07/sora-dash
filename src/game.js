@@ -21,12 +21,13 @@ import { powers, powerNames } from './powers.js';
 import * as player from './player/player.js';
 import * as hud from './ui/hud.js';
 import { roster } from './player/roster.js';
-import { balance, chosenIndex, isOwned, deposit, choose, unlock } from './wallet.js';
+import { balance, chosenIndex, isOwned, deposit, choose, unlock, isOpen, openCity } from './wallet.js';
 
 let state = 'menu';
 let best = Number(localStorage.getItem('soraBest') || 0);
 let run;
 let browsing = chosenIndex();
+let dressing = false;
 let freeze = 0;
 let cityIndex = chosenCity();
 let stage;
@@ -65,7 +66,6 @@ function reset() {
 export async function openTitle() {
   stage = await loadCity(cities[cityIndex]);
   state = 'menu';
-  hud.showCity(cities[cityIndex], cities.length > 1);
   hud.showMenu({ title: 'SORA\nDASH', subtitle: stage.subtitle, stats: [], button: 'RUN!', picking: true });
   hud.showBest(best);
   reset();
@@ -73,24 +73,27 @@ export async function openTitle() {
   return showRunner();
 }
 
-function describeRunner(loading) {
-  const runner = roster[browsing];
-  const missing = runner.price - balance();
+function describeMenu() {
+  const runner = roster[browsing], city = cities[cityIndex];
+  const locked = !isOpen(city) ? city : !isOwned(runner) ? runner : null;
+  const lockNote = ({ price }, open) => open ? null : price > balance() ? `${price - balance()} more coins to unlock` : 'You can unlock this!';
   hud.showBalance(balance());
-  if (isOwned(runner)) hud.showPicker({ name: runner.name, note: loading ? 'Loading...' : 'Ready to run', button: 'RUN!', disabled: loading });
-  else hud.showPicker({
-    name: runner.name, note: missing > 0 ? `${missing} more coins to unlock` : 'You can unlock this runner!',
-    button: `UNLOCK ${runner.price}`, disabled: loading || missing > 0,
+  hud.showCity({ ...city, tagline: lockNote(city, isOpen(city)) ?? city.tagline }, cities.length > 1);
+  hud.showPicker({
+    name: runner.name, note: dressing ? 'Loading...' : lockNote(runner, isOwned(runner)) ?? 'Ready to run',
+    button: locked ? `UNLOCK ${locked.price}` : 'RUN!', disabled: dressing || locked?.price > balance(),
   });
 }
 
 async function showRunner() {
   const runner = roster[browsing];
-  describeRunner(true);
+  dressing = true;
+  describeMenu();
   const shown = await player.wearAvatar(runner.id);
   if (!shown || state !== 'menu') return;
   if (isOwned(runner)) choose(runner);
-  describeRunner(false);
+  dressing = false;
+  describeMenu();
 }
 
 export function browseRunner(step) {
@@ -104,8 +107,8 @@ export async function browseCity(step) {
   const city = cities[cityIndex];
   await travel(city.name, async () => {
     stage = await loadCity(city);
-    rememberCity(city);
-    hud.showCity(city, true);
+    if (isOpen(city)) rememberCity(city);
+    describeMenu();
     hud.showSubtitle(stage.subtitle);
     reset();
   });
@@ -113,12 +116,15 @@ export async function browseCity(step) {
 
 export function confirmMenu() {
   if (document.getElementById('play').disabled || document.getElementById('travel').classList.contains('on')) return;
-  const runner = roster[browsing];
-  if (state !== 'menu' || isOwned(runner)) return startRun();
-  if (!unlock(runner)) return;
+  const runner = roster[browsing], city = cities[cityIndex];
+  if (state !== 'menu' || (isOpen(city) && isOwned(runner))) return startRun();
+  if (!isOpen(city)) {
+    if (!openCity(city)) return;
+    rememberCity(city);
+  } else if (!unlock(runner)) return;
   sounds.power('double');
   celebrate();
-  describeRunner(false);
+  describeMenu();
 }
 
 export function startRun() {
