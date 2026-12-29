@@ -107,7 +107,7 @@ addSurface('kyotoPond', sheet(`
   void main() {
     vec2 p = at * vec2(2.6, 8.0);
     float shimmer = noise(p * 2.6 + time * 0.35) + noise(p * 5.0 - time * 0.5);
-    vec3 color = mix(vec3(0.015, 0.07, 0.07), vec3(0.04, 0.17, 0.14), noise(p * 0.9)) * day * day;
+    vec3 color = mix(vec3(0.008, 0.035, 0.04), vec3(0.025, 0.09, 0.075), noise(p * 0.9)) * day * day;
     for (int i = 0; i < 6; i++) {
       float n = float(i), turn = time * (0.32 + n * 0.03) * (mod(n, 2.0) * 2.0 - 1.0) + n * 2.4;
       vec2 middle = vec2(1.3, 1.4 + n * 1.05), reach = vec2(0.75, 0.9);

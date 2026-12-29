@@ -104,6 +104,7 @@ export function templeGarden(g, side) {
     bush(g, side * 6, 0.45, z + 1.5, 0.6);
     bush(g, side * 5.7, 0.4, z - 1.4, 0.5, tones.crimson);
   }
+  for (let z = -10.5; z < 12; z += 3) bush(g, side * rand(12, 13), 1.9, z, 2.6, pick([tones.green, tones.green, tones.orange]));
   ginkgo(g, side * 9.4, 0.1, pick([-6, 6]));
   for (const z of [-10, -1.5, 8.5]) maple(g, side * rand(9.5, 10.5), 0.1, z, { scale: 1.5 });
   if (turn % 3 === (side < 0 ? 0 : 1)) pagoda(g, side * 16.5, -4);
