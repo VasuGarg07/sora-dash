@@ -8,8 +8,12 @@ const KEPT = ['position', 'normal', 'uv', 'color'];
 
 function projectUv(g, metres) {
   const { position: p, normal: n, uv } = g.attributes;
+  const facing = (axis, i) => {
+    const first = i - i % 3;
+    return Math.abs(n.getComponent(first, axis) + n.getComponent(first + 1, axis) + n.getComponent(first + 2, axis));
+  };
   for (let i = 0; i < p.count; i++) {
-    const x = Math.abs(n.getX(i)), y = Math.abs(n.getY(i)), z = Math.abs(n.getZ(i));
+    const x = facing(0, i), y = facing(1, i), z = facing(2, i);
     if (y > x && y > z) uv.setXY(i, p.getX(i) / metres, p.getZ(i) / metres);
     else if (x > z) uv.setXY(i, p.getZ(i) / metres, p.getY(i) / metres);
     else uv.setXY(i, p.getX(i) / metres, p.getY(i) / metres);

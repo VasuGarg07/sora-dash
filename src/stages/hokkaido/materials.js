@@ -37,6 +37,18 @@ const snowMap = tiled(512, 512, (c, w, h) => {
   }
 });
 
+const snowGrain = tiled(512, 512, (c, w, h) => {
+  c.fillStyle = '#808080';
+  c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 9000; i++) {
+    const size = rand(1, 4);
+    c.fillStyle = pick(['rgba(255,255,255,.16)', 'rgba(0,0,0,.14)']);
+    c.beginPath();
+    c.arc(rand(0, w), rand(0, h), size, 0, Math.PI * 2);
+    c.fill();
+  }
+});
+
 const stoneMap = tiled(1024, 1024, (c, w, h) => {
   c.fillStyle = '#6d6a68';
   c.fillRect(0, 0, w, h);
@@ -178,7 +190,7 @@ const water = (light) => paint(512, 1024, (c, w, h) => {
   }
 });
 
-addSurface('hokkaidoSnow', { ...plain({ map: snowMap, bumpMap: snowMap, bumpScale: 2, roughness: 0.82 }), metres: 3 });
+addSurface('hokkaidoSnow', { ...plain({ map: snowMap, bumpMap: snowGrain, bumpScale: 1.2, roughness: 0.82 }), metres: 3 });
 addSurface('hokkaidoStone', { ...plain({ map: stoneMap, bumpMap: stoneMap, bumpScale: 4, roughness: 0.9 }), metres: 4.4 });
 addSurface('hokkaidoPlanks', { ...plain({ map: plankMap, bumpMap: plankMap, bumpScale: 3, roughness: 0.8 }), metres: 1.9 });
 addSurface('hokkaidoBirch', { ...plain({ map: birchMap, roughness: 0.9 }), metres: 1.4 });
