@@ -11,6 +11,7 @@ import { sounds } from './audio/sounds.js';
 import { playMusic, pauseMusic, resumeMusic, muffleMusic, quickenMusic, feverMusic } from './audio/music.js';
 import { toggleMute } from './audio/mute.js';
 import { celebrate } from './ui/celebrate.js';
+import { setClock } from './world/clock.js';
 import { lightWorld, setMood } from './world/environment.js';
 import { bringToLife, updateLife } from './world/life.js';
 import { setWeather, driftWeather, kickPetals } from './world/weather.js';
@@ -64,7 +65,10 @@ function reset() {
 }
 
 export async function openTitle() {
-  stage = await loadCity(cities[cityIndex]);
+  if (!stage) {
+    stage = await loadCity(cities[cityIndex]);
+    setClock(stage.startTime ?? 0.24);
+  }
   state = 'menu';
   hud.showMenu({ title: 'SORA\nDASH', subtitle: stage.subtitle, stats: [], button: 'RUN!', picking: true });
   hud.showBest(best);
@@ -107,6 +111,7 @@ export async function browseCity(step) {
   const city = cities[cityIndex];
   await travel(city.name, async () => {
     stage = await loadCity(city);
+    setClock(stage.startTime ?? 0.24);
     if (isOpen(city)) rememberCity(city);
     describeMenu();
     hud.showSubtitle(stage.subtitle);

@@ -30,16 +30,24 @@ const phases = [
 ];
 
 const keys = Object.keys(phases[0]).filter((key) => key !== 'name');
-const colors = phases.map((phase) => Object.fromEntries(keys.map((key) => [key, typeof phase[key] === 'string' ? new THREE.Color(phase[key]) : phase[key]])));
+const readColors = (list) => list.map((phase) => Object.fromEntries(keys.map((key) => [key, typeof phase[key] === 'string' ? new THREE.Color(phase[key]) : phase[key]])));
+const colors = readColors(phases);
+const skies = new Map();
+function colorsOf(sky) {
+  if (!sky) return colors;
+  if (!skies.has(sky)) skies.set(sky, readColors(phases.map((phase) => ({ ...phase, ...sky[phase.name] }))));
+  return skies.get(sky);
+}
 export const light = Object.fromEntries(keys.map((key) => [key, colors[1][key]?.clone?.() ?? colors[1][key]]));
 
 let time = 0.24;
 
-export function tickClock(dt) {
+export function tickClock(dt, sky) {
+  const own = colorsOf(sky);
   time = (time + dt / CYCLE_SECONDS) % 1;
   const place = time * phases.length, from = Math.floor(place);
   const blend = THREE.MathUtils.smoothstep(place - from, 0, 1);
-  const a = colors[from], b = colors[(from + 1) % phases.length];
+  const a = own[from], b = own[(from + 1) % phases.length];
   for (const key of keys) {
     if (light[key].isColor) light[key].lerpColors(a[key], b[key], blend);
     else light[key] = THREE.MathUtils.lerp(a[key], b[key], blend);

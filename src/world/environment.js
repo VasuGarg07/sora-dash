@@ -6,6 +6,7 @@ import { showSky } from './sky.js';
 import { tickClock, light } from './clock.js';
 import { dimLamps } from '../art/shapes.js';
 import { setMist } from '../core/roadReflections.js';
+import { setGrade } from '../core/speedPass.js';
 import { setLens } from '../core/lensPass.js';
 import { shadeWeather } from './weather.js';
 
@@ -54,9 +55,10 @@ export function setMood(next = {}) {
 }
 
 export function lightWorld(stage, dt) {
-  tickClock(dt);
+  tickClock(dt, stage.sky);
   applyMood();
   setMist(light.fog, dt, mood.mist);
+  setGrade(mood.grade);
   setLens((mood.lens ?? 0) * light.lamps);
   showSky(stage, dt);
   scene.fog.color.copy(light.fog);
