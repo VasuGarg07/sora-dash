@@ -19,7 +19,7 @@ export default {
   life: life(mist),
   weathers: [
     { odds: 4, kind: 'petals', color: '#9cd444', count: 70 },
-    { odds: 1, kind: 'rain', color: '#d4e8f0', count: 480, wet: 1, mood: { overcast: 0.7, sun: 0.5, ambient: 1.2, lamps: 0.5, fogFar: 180 } },
+    { odds: 1, kind: 'rain', color: '#d4e8f0', count: 480, wet: 0.3, mood: { overcast: 0.7, sun: 0.5, ambient: 1.2, lamps: 0.5, fogFar: 180 } },
   ],
   lettering: {
     'Dela Gothic One': ['水車小屋', 'ほたる駅', '大根'],
