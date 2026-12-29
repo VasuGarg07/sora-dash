@@ -1,6 +1,8 @@
+import * as THREE from 'three';
 import { box, soft, cyl, ball, pane, group, extrude, outlineShape, sign, wire } from '../../art/shapes.js';
 import { on, glow } from '../../art/surfaces.js';
 import { rand, pick } from '../../art/random.js';
+import { leafCards } from '../../flora/leaves.js';
 import { timber, rock } from './road.js';
 
 const dark = timber('#7a5438', 1.25), mid = timber('#a87850'), pale = timber('#d8ac78', 1.5);
@@ -49,6 +51,9 @@ export function thatched(g, x, z, { width = 8.4, length = 8, rise = 7.6, tone } 
     shutters(face, length * 0.8, 1.45, 1.4, 5);
     soft(face, length * 0.8, 0.1, 0.7, pale, 0, 0.6, 0.35, 0.03);
   }
+  leafCards(lot, 'shirakawaSmoke', Array.from({ length: 9 }, () => ({
+    at: new THREE.Vector3(rand(-0.15, 0.15), top + 0.3, length * 0.2), facing: new THREE.Vector3(0, 0, 1), light: new THREE.Vector3().randomDirection(), size: 0.3, tone: '#f0f2f4', upright: true,
+  })));
   soft(lot, 0.17, 0.26, 0.17, glow('#ffd490', 1.15), width * 0.42, 2.3, length / 2 + 0.28, 0.04);
   return lot;
 }
@@ -119,18 +124,18 @@ export function carpStreamers(g, x, z) {
   [['#23262e', 3], ['#e0303a', 2.6], ['#2470d0', 2.2], ['#2f9a58', 1.8]].forEach(([color, long], i) => {
     const fish = group(g, x + 0.1, 8.6 - i * 1.05, z), r = long * 0.13;
     fish.rotation.set(0, 0.35, -0.1 - i * 0.05);
-    const body = cyl(fish, r * 0.62, r, long, on('fabric', color), long / 2, 0, 0, 16);
+    const body = cyl(fish, r * 0.62, r, long, on('shirakawaCloth', color), long / 2, 0, 0, 16);
     body.rotation.z = -Math.PI / 2;
     body.scale.z = 0.6;
     for (let k = 1; k < 5; k++) {
-      const band = cyl(fish, r * 1.02 - k * r * 0.07, r * 1.05 - k * r * 0.07, 0.09, on('fabric', '#ffffff'), long * (0.18 + k * 0.16), 0, 0, 16);
+      const band = cyl(fish, r * 1.02 - k * r * 0.07, r * 1.05 - k * r * 0.07, 0.09, on('shirakawaCloth', '#ffffff'), long * (0.18 + k * 0.16), 0, 0, 16);
       band.rotation.z = -Math.PI / 2;
       band.scale.z = 0.62;
     }
     for (const s of [-1, 1]) {
       cyl(fish, r * 0.4, r * 0.4, 0.02, '#ffffff', long * 0.09, r * 0.2, s * r * 0.6, 14).rotation.x = Math.PI / 2;
       cyl(fish, r * 0.2, r * 0.2, 0.03, '#14141a', long * 0.09, r * 0.2, s * r * 0.61, 12).rotation.x = Math.PI / 2;
-      box(fish, long * 0.24, r * 0.95, 0.03, on('fabric', color), long * 1.06, s * r * 0.5, 0).rotation.z = s * 0.45;
+      box(fish, long * 0.24, r * 0.95, 0.03, on('shirakawaCloth', color), long * 1.06, s * r * 0.5, 0).rotation.z = s * 0.45;
     }
   });
   wire(g, [x, 9.2, z], [x + 0.1, 5.2, z], 0);

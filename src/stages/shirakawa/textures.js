@@ -173,3 +173,13 @@ export function paintSpark(c, w) {
   c.fillStyle = spot;
   c.fillRect(0, 0, w, w);
 }
+
+export function paintPuff(c, w) {
+  for (let i = 0; i < 14; i++) {
+    const x = rand(0.32, 0.68) * w, y = rand(0.32, 0.68) * w, r = rand(0.14, 0.3) * w, puff = c.createRadialGradient(x, y, 0, x, y, r);
+    puff.addColorStop(0, 'rgba(255,255,255,.3)');
+    puff.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = puff;
+    c.fillRect(0, 0, w, w);
+  }
+}

@@ -73,8 +73,8 @@ function village(g, side, variant) {
       woodPile(g, side * 7.7, -4.6, 4);
     }
     storehouse(g, side * 19.5, -3);
-    farmStall(g, side, 9.4);
-    tree(g, side * 14.5, 0, 7.5, { step: 0.85, cards: 950 });
+    farmStall(g, side, side < 0 ? -9 : 9.4);
+    tree(g, side * (side < 0 ? 18 : 14.5), 0, 7.5, { step: 0.85, cards: 950 });
   } else {
     thatched(g, side * 14, 4.4, { width: 9, rise: 8.2, tone: '#e8d4a4' });
     storehouse(g, side * 8.9, -5.6);

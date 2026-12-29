@@ -5,7 +5,7 @@ import { paintGrass } from '../../art/interiors.js';
 import { light } from '../../world/clock.js';
 import * as draw from './textures.js';
 
-const live = { time: { value: 0 }, night: { value: 0 }, skyHigh: { value: light.skyTop }, skyLow: { value: light.skyLow } };
+export const live = { time: { value: 0 }, night: { value: 0 }, day: { value: 1 }, skyHigh: { value: light.skyTop }, skyLow: { value: light.skyLow } };
 
 function animated(material, name, patch) {
   const before = material.onBeforeCompile;
@@ -15,10 +15,6 @@ function animated(material, name, patch) {
     patch(shader);
   };
   material.customProgramCacheKey = () => name;
-  material.onBeforeRender = () => {
-    live.time.value = performance.now() / 1000 % 3600;
-    live.night.value = light.stars;
-  };
   return material;
 }
 
@@ -97,4 +93,21 @@ addSurface('shirakawaFirefly', { gain: 1, unlit: true, material: animated(new TH
   swap(shader, 'vertexShader', 'color_vertex', `#include <color_vertex>
     vColor.rgb *= night * night * 1.6 * smoothstep(-0.5, 0.9, sin(time * 1.4 + normal.x * 40.0));`);
   swap(shader, 'vertexShader', 'begin_vertex', '#include <begin_vertex>\ntransformed += sin(time * (0.5 + abs(normal.zxy)) + normal.xyz * 30.0) * vec3(0.7, 0.35, 0.7);');
+}) });
+
+addSurface('shirakawaCloth', { gain: 1, material: animated(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide }), 'shirakawaCloth', (shader) => {
+  shader.vertexShader = `uniform float time;\n${shader.vertexShader}`;
+  swap(shader, 'vertexShader', 'begin_vertex', `#include <begin_vertex>
+    transformed.yz += vec2(0.08, 0.17) * sin(time * 4.5 - position.x * 2.6 + position.y);`);
+}) });
+
+addSurface('shirakawaSmoke', { gain: 1, unlit: true, material: animated(new THREE.MeshBasicMaterial({
+  vertexColors: true, map: paint(128, 128, draw.paintPuff), transparent: true, depthWrite: false,
+}), 'shirakawaSmoke', (shader) => {
+  shader.vertexShader = `uniform float time;\nvarying float age;\n${shader.vertexShader}`;
+  swap(shader, 'vertexShader', 'begin_vertex', `#include <begin_vertex>
+    age = fract(time * 0.09 + normal.x * 7.3);
+    transformed.xy += (uv - 0.5) * age * 2.2 + vec2(age * age * 2.6 + sin(time + age * 6.0) * 0.15, age * 4.6);`);
+  shader.fragmentShader = `uniform float day;\nvarying float age;\n${shader.fragmentShader}`;
+  swap(shader, 'fragmentShader', 'opaque_fragment', 'outgoingLight *= day;\ndiffuseColor.a *= smoothstep(0.0, 0.12, age) * (1.0 - age) * 0.8;\n#include <opaque_fragment>');
 }) });
