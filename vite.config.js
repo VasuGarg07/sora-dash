@@ -23,7 +23,7 @@ export default defineConfig({
       globPatterns: ['**/*.{js,css,html}'],
       clientsClaim: true,
       runtimeCaching: [{
-        urlPattern: /\/(avatars|materials|sky)\/|\.woff2$/,
+        urlPattern: /\/(avatars|materials|sky|splash)\/|\.woff2$/,
         handler: 'CacheFirst',
         options: { cacheName: 'game-files', matchOptions: { ignoreVary: true }, cacheableResponse: { statuses: [200] } },
       }],

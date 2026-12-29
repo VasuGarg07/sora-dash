@@ -1,7 +1,7 @@
 import { registerSW } from 'virtual:pwa-register';
 import { onButton } from './ui/hud.js';
 
-const GAME_FILES = /\/(avatars|materials|sky)\/|\.woff2$/;
+const GAME_FILES = /\/(avatars|materials|sky|splash)\/|\.woff2$/;
 
 async function keepLoadedFiles() {
   const worker = navigator.serviceWorker;

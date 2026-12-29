@@ -16,8 +16,10 @@ body:has(> #loading:not(.done)) > :is(#hud, #powers, #gauge, #bonus, #banner, #m
 #loading { position: fixed; inset: 0; z-index: 3; overflow: hidden; background: #1d1440; transition: opacity .8s }
 #loading .steps { position: absolute; inset: auto 0 calc(8vh + 38px); text-align: center; color: #fff; font: 700 17px 'Baloo 2', system-ui, sans-serif; font-variant-numeric: tabular-nums; text-shadow: 0 2px 0 #1b0f45, 0 0 8px #1b0f45 }
 #loading.done { opacity: 0; pointer-events: none }
-#loading svg { position: absolute; inset: 0; width: 100%; height: 100% }
-#loading .logo { inset: 5vh 0 auto; width: min(86vw, 68vh); height: auto; margin: auto; transform: rotate(-4deg) }
+#loading img { position: absolute; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .4s }
+#loading img.ready { opacity: 1 }
+#loading .shade { position: absolute; inset: 0; background: linear-gradient(transparent 60%, rgba(20, 9, 54, .8)) }
+#loading .logo { position: absolute; filter: drop-shadow(0 12px 14px rgba(12, 4, 40, .55)); inset: 5vh 0 auto; width: min(86vw, 68vh); height: auto; margin: auto; transform: rotate(-4deg) }
 #loading i { position: absolute; left: var(--x); top: var(--y); width: var(--size); height: var(--size); border-radius: 90% 10%; background: linear-gradient(45deg, #ff9fc4, #ffe3ee); animation: petal var(--time) var(--wait) linear infinite }
 @keyframes petal { from { transform: translate(18vw, -110vh) } to { transform: translate(-18vw, 110vh) rotate(700deg) } }
 @media (max-aspect-ratio: 1) { #loading .logo { top: 12vh } }
@@ -26,24 +28,15 @@ body:has(> #loading:not(.done)) > :is(#hud, #powers, #gauge, #bonus, #banner, #m
 </head>
 <body>
 <div id="loading" role="status" aria-label="Loading Sora Dash">
-  <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <defs>
-      <linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#2b1c5c"/><stop offset=".3" stop-color="#7a3a8c"/><stop offset=".55" stop-color="#ff6f7d"/><stop offset=".8" stop-color="#ffc62e"/></linearGradient>
-      <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fff3c4"/><stop offset="1" stop-color="#ff8a4a"/></linearGradient>
-      <linearGradient id="fuji" x2="0" y2="1"><stop stop-color="#5b3a8e"/><stop offset="1" stop-color="#c2568c"/></linearGradient>
-      <radialGradient id="glow"><stop stop-color="#ffe3a0" stop-opacity=".8"/><stop offset="1" stop-color="#ffb04a" stop-opacity="0"/></radialGradient>
-    </defs>
-    <path fill="url(#dusk)" d="M0 0h1600v900H0z"/>
-    <circle cx="800" cy="510" r="380" fill="url(#glow)"/>
-    <circle cx="800" cy="510" r="135" fill="url(#sun)"/>
-    <path fill="#ffb7a8" opacity=".7" d="M110 470h250a13 13 0 0 1 0 26H60a13 13 0 0 1 0-26zM230 508h210a9 9 0 0 1 0 18H230a9 9 0 0 1 0-18zM1180 430h280a13 13 0 0 1 0 26h-280a13 13 0 0 1 0-26zM1090 468h190a9 9 0 0 1 0 18h-190a9 9 0 0 1 0-18z"/>
-    <path fill="url(#fuji)" d="M330 760Q620 690 752 545q10-9 24-5 24 6 48 0 14-4 24 5 132 145 422 215z"/>
-    <path fill="#fff1f4" d="M752 545q10-9 24-5 24 6 48 0 14-4 24 5 27 30 56 57l-30-8-20 24-26-26-28 34-26-32-26 24-18-22-34 6q29-27 56-57z"/>
-    <path fill="#8a3f86" d="M0 900V735V652h17v-22h4v22H34V669H76V667H122V673H176V713H239V672h29v-22h4v22H298V693H357V724H420V673H487V653H542V705H589V721h23v-22h4v22H635V708H684V669H738V710H774V697h26v-22h4v22H826V730H893V675H939V720H992V702H1036V687H1082V653H1124V678H1189V690H1242V699H1310V682H1353V700H1399V725H1465V698h18v-22h4v22H1502V645h18v-22h4v22H1539V722H1596V723H1651V900z"/>
-    <path fill="none" stroke="#ff3f5e" stroke-width="7" d="M958 530v60M930 760q24-70 26-170h4q2 100 26 170M944 690h28M950 640h16M936 735l40-45M980 735l-40-45"/>
-    <path fill="#2b1c5c" d="M0 900V800V702H113V702h50v-22h4v22H214V751h35v-22h4v22H285V792H371V788h32v-22h4v22H436V754H556V752H662V695H766V696H839V772h47v-22h4v22H934V779H1045V790H1108V722H1226V706H1301V749H1410V739H1507V708h33v-22h4v22H1573V766H1639V900z"/>
-    <path fill="#ffc62e" d="M64 718h7v10h-7zM100 718h7v10h-7zM10 742h7v10h-7zM100 766h7v10h-7zM28 790h7v10h-7zM100 790h7v10h-7zM28 814h7v10h-7zM64 838h7v10h-7zM46 862h7v10h-7zM64 862h7v10h-7zM100 862h7v10h-7zM123 814h7v10h-7zM159 838h7v10h-7zM195 838h7v10h-7zM242 815h7v10h-7zM313 832h7v10h-7zM331 856h7v10h-7zM349 856h7v10h-7zM381 804h7v10h-7zM381 828h7v10h-7zM399 828h7v10h-7zM500 770h7v10h-7zM464 794h7v10h-7zM518 794h7v10h-7zM464 818h7v10h-7zM482 818h7v10h-7zM482 842h7v10h-7zM536 842h7v10h-7zM446 866h7v10h-7zM482 866h7v10h-7zM584 864h7v10h-7zM726 711h7v10h-7zM708 783h7v10h-7zM672 831h7v10h-7zM726 831h7v10h-7zM744 831h7v10h-7zM690 855h7v10h-7zM744 855h7v10h-7zM776 712h7v10h-7zM794 712h7v10h-7zM776 736h7v10h-7zM794 760h7v10h-7zM812 832h7v10h-7zM776 856h7v10h-7zM849 812h7v10h-7zM867 836h7v10h-7zM944 795h7v10h-7zM962 795h7v10h-7zM1016 795h7v10h-7zM944 819h7v10h-7zM962 843h7v10h-7zM980 843h7v10h-7zM944 867h7v10h-7zM1016 867h7v10h-7zM1136 738h7v10h-7zM1154 738h7v10h-7zM1172 762h7v10h-7zM1190 762h7v10h-7zM1208 762h7v10h-7zM1190 786h7v10h-7zM1208 786h7v10h-7zM1118 810h7v10h-7zM1172 810h7v10h-7zM1172 834h7v10h-7zM1154 858h7v10h-7zM1172 858h7v10h-7zM1236 866h7v10h-7zM1329 765h7v10h-7zM1365 765h7v10h-7zM1383 765h7v10h-7zM1438 779h7v10h-7zM1474 779h7v10h-7zM1438 827h7v10h-7zM1456 827h7v10h-7zM1474 827h7v10h-7zM1438 851h7v10h-7zM1535 724h7v10h-7zM1535 748h7v10h-7zM1517 820h7v10h-7zM1553 868h7v10h-7zM1583 830h7v10h-7z"/>
-  </svg>
+  <img alt="">
+  <script>
+    {
+      const last = localStorage.getItem('soraCity'), image = document.querySelector('#loading img');
+      image.onload = () => image.classList.add('ready');
+      image.src = '/splash/' + (['okinawa', 'hokkaido', 'shirakawa', 'kyoto'].includes(last) ? last : 'tokyo') + '.webp';
+    }
+  </script>
+  <div class="shade"></div>
   <i style="--x:8%;--y:20%;--time:11s;--wait:-2s;--size:16px"></i>
   <i style="--x:20%;--y:62%;--time:14s;--wait:-7s;--size:12px"></i>
   <i style="--x:31%;--y:12%;--time:12s;--wait:-9s;--size:18px"></i>
