@@ -40,7 +40,26 @@ function colorsOf(sky) {
 }
 export const light = Object.fromEntries(keys.map((key) => [key, colors[1][key]?.clone?.() ?? colors[1][key]]));
 
+light.way = new THREE.Vector3();
+light.across = 0;
+light.ahead = 1;
+
 let time = 0.24;
+
+function moveSun() {
+  const day = (time + 0.25) % 1 * 2, night = day - 1;
+  if (day > 1) {
+    light.ahead = 1;
+    light.way.set(0.07 * Math.cos(night * Math.PI), 0.5 + 0.2 * Math.sin(night * Math.PI), -1);
+  } else {
+    const climb = Math.sin(day * Math.PI);
+    light.ahead = 1 - climb ** 0.6;
+    light.way.set(-0.07 * Math.cos(day * Math.PI) - 0.48 * Math.sin(day * Math.PI * 2), 0.5 + 1.1 * climb, -0.12 - 0.88 * light.ahead);
+    light.sunHeight += 260 * climb;
+  }
+  light.across = 200 * 0.07 * Math.cos((day % 1) * Math.PI) * (day > 1 ? 1 : -1);
+  light.way.normalize();
+}
 
 export function tickClock(dt, sky) {
   const own = colorsOf(sky);
@@ -52,6 +71,7 @@ export function tickClock(dt, sky) {
     if (light[key].isColor) light[key].lerpColors(a[key], b[key], blend);
     else light[key] = THREE.MathUtils.lerp(a[key], b[key], blend);
   }
+  moveSun();
 }
 
 export const setClock = (phase) => (time = phase);

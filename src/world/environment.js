@@ -13,7 +13,6 @@ import { shadeWeather } from './weather.js';
 scene.fog = new THREE.Fog('#000000', 40, 150);
 scene.background = new THREE.Color();
 const sun = new THREE.DirectionalLight();
-sun.position.set(-10, 28, 4);
 sun.target.position.set(0, 0, -20);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
@@ -21,7 +20,9 @@ sun.shadow.bias = -0.0006;
 sun.shadow.normalBias = 0.04;
 Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 90 });
 const ambient = new THREE.HemisphereLight();
-scene.add(sun, sun.target, ambient);
+const fill = new THREE.DirectionalLight();
+fill.position.set(-0.4, 0.9, 1);
+scene.add(sun, sun.target, ambient, fill);
 
 export const lightingReady = new HDRLoader().loadAsync(`${import.meta.env.BASE_URL}sky/highway_bridge_sunset.hdr`).then((sky) => {
   sky.mapping = THREE.EquirectangularReflectionMapping;
@@ -67,7 +68,10 @@ export function lightWorld(stage, dt) {
   ambient.color.copy(light.skyLight);
   ambient.groundColor.copy(light.groundLight);
   scene.environmentIntensity = light.skyPower;
-  sun.intensity = light.sunPower;
+  sun.intensity = light.sunPower * Math.min(1, 0.76 / light.way.y);
+  sun.position.copy(sun.target.position).addScaledVector(light.way, 40);
+  fill.color.copy(light.sun).lerp(light.skyLight, 0.5);
+  fill.intensity = light.sunPower * 0.4 * light.ahead;
   ambient.intensity = light.ambientPower;
   shadeWeather();
   dimLamps(light.lamps);

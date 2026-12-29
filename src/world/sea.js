@@ -23,7 +23,7 @@ const uniforms = {
   shallow: { value: new THREE.Color() }, deepWater: { value: new THREE.Color() },
   waveShape: { value: waves.map(({ x, z, k, a }) => new THREE.Vector4(x * k, z * k, a, k)) },
   waveTime: { value: waves.map(({ w, phase }) => new THREE.Vector2(w, phase)) },
-  fogColor: { value: new THREE.Color() }, skyHigh: { value: light.skyTop }, skyLow: { value: light.skyLow }, daylight: { value: 1 }, sun: { value: new THREE.Vector3(-0.05, 0.32, -1).normalize() },
+  fogColor: { value: new THREE.Color() }, skyHigh: { value: light.skyTop }, skyLow: { value: light.skyLow }, daylight: { value: 1 }, sun: { value: light.way },
 };
 
 const swell = `

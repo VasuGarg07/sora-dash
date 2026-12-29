@@ -13,13 +13,13 @@ const vertexShader = `
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }`;
 const live = Object.fromEntries(['skyTop', 'skyMid', 'skyLow', 'horizon', 'cloudLit', 'cloudShade', 'cloudRim'].map((key) => [key, { value: light[key] }]));
-const heights = { stars: { value: 0 }, sunHeight: { value: 0 }, moonHeight: { value: 0 }, sun: { value: light.sun } };
+const heights = { stars: { value: 0 }, across: { value: 0 }, sunHeight: { value: 0 }, moonHeight: { value: 0 }, sun: { value: light.sun } };
 
 const backdrop = new THREE.ShaderMaterial({
   depthWrite: false, transparent: true, vertexShader, uniforms: { ...live, ...heights },
   fragmentShader: `
     uniform vec3 skyTop, skyMid, skyLow, horizon, sun;
-    uniform float stars, sunHeight, moonHeight;
+    uniform float stars, across, sunHeight, moonHeight;
     varying vec2 at;
     float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
     void main() {
@@ -31,10 +31,10 @@ const backdrop = new THREE.ShaderMaterial({
       float twinkle = hash(cell);
       vec2 nudge = vec2(hash(cell + 3.0), hash(cell + 7.0)) - 0.5;
       color += vec3(0.9, 0.92, 1.0) * stars * step(0.93, twinkle) * smoothstep(0.075, 0.0, length(inside - nudge * 0.7)) * smoothstep(20.0, 60.0, h);
-      float away = length(at - vec2(-4.4, sunHeight));
+      float away = length(at - vec2(across, sunHeight));
       color += sun * (exp(-away * 0.075) * 0.42 + exp(-away * 0.022) * 0.14) * smoothstep(-30.0, 10.0, sunHeight);
       color = mix(color, vec3(1.0, 0.97, 0.86), smoothstep(9.0, 8.4, away));
-      float moon = length(at - vec2(-4.4, moonHeight));
+      float moon = length(at - vec2(across, moonHeight));
       color += vec3(0.5, 0.52, 0.8) * exp(-moon * 0.09) * 0.32 * smoothstep(-20.0, 20.0, moonHeight);
       float craters = 0.86 + 0.14 * smoothstep(0.35, 0.65, hash(floor(at * 0.9)) * 0.3 + 0.5 * sin(at.x * 0.9) * sin(at.y * 1.1) + 0.45);
       color = mix(color, vec3(0.86, 0.87, 0.98) * craters, smoothstep(7.2, 6.7, moon));
@@ -85,5 +85,5 @@ export function showSky(stage, dt) {
     mesh.material.color.copy(light.tint);
   }
   cloudLayer.uniforms.drift.value -= dt * 0.0011;
-  for (const key of ['stars', 'sunHeight', 'moonHeight']) heights[key].value = light[key];
+  for (const key of ['stars', 'across', 'sunHeight', 'moonHeight']) heights[key].value = light[key];
 }
