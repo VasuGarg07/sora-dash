@@ -4,7 +4,8 @@ import { pane, box, soft, cyl, ball, group, decal, wire, lampGlow, sign, add } f
 import { on, glow } from '../../art/surfaces.js';
 import { leafCards } from './foliage.js';
 import { rand, pick, chance } from '../../art/random.js';
-import { standing, turf } from './plants.js';
+import { standing, turf, pollen } from './plants.js';
+import { lanternString } from './festive.js';
 import { CHUNK, ROAD_HALF } from '../../config.js';
 
 const PX = 72, WIDE = ROAD_HALF * 2;
@@ -16,15 +17,22 @@ const paintRoad = () => paint(WIDE * PX, CHUNK * PX, (c, w, h) => {
   for (const lane of [-1, 0, 1]) {
     const x = w / 2 + lane * 2.4 * PX, half = 0.95 * PX;
     const track = c.createLinearGradient(x - half, 0, x + half, 0);
-    [[0, 0], [0.3, 0.26], [0.7, 0.26], [1, 0]].forEach(([at, a]) => track.addColorStop(at, `rgba(246,214,160,${a})`));
+    [[0, 0], [0.16, 0.2], [0.3, 0.04], [0.5, 0.14], [0.7, 0.04], [0.84, 0.2], [1, 0]].forEach(([at, a]) => track.addColorStop(at, `rgba(246,214,160,${a})`));
     c.fillStyle = track;
     c.fillRect(x - half, 0, half * 2, h);
   }
   for (let i = 0; i < 4200; i++) {
-    c.fillStyle = pick(['rgba(255,240,210,.6)', 'rgba(110,80,50,.45)', 'rgba(170,150,120,.7)', 'rgba(90,64,40,.4)']);
+    c.fillStyle = pick(['rgba(226,200,160,.34)', 'rgba(84,58,36,.5)', 'rgba(150,124,92,.5)', 'rgba(64,42,26,.5)']);
     c.beginPath();
-    c.ellipse(rand(0, w), rand(0, h), rand(1, 4.5), rand(1, 3.4), rand(0, 3), 0, 7);
+    c.ellipse(rand(0, w), rand(0, h), rand(0.8, 3.2), rand(0.8, 2.4), rand(0, 3), 0, 7);
     c.fill();
+  }
+  for (let i = 0; i < 46; i++) {
+    const x = rand(0, w), y = rand(60, h - 60), r = rand(20, 60), damp = c.createRadialGradient(x, y, 0, x, y, r);
+    damp.addColorStop(0, 'rgba(52,32,18,.42)');
+    damp.addColorStop(1, 'rgba(52,32,18,0)');
+    c.fillStyle = damp;
+    c.fillRect(x - r, y - r, r * 2, r * 2);
   }
   const sprout = (x, spread, count) => {
     for (let i = 0; i < count; i++) {
@@ -48,7 +56,7 @@ let painted;
 
 function channel(g, side) {
   const x = side * 4.72;
-  pane(g, 0.62, CHUNK, on('shirakawaStream'), x, 0.05, 0).rotation.x = -Math.PI / 2;
+  pane(g, 0.62, CHUNK, on('shirakawaStream'), x, 0, 0).rotation.x = -Math.PI / 2;
   for (const s of [-1, 1]) for (let z = -12; z < 11.9; z += 0.8)
     soft(g, 0.24, 0.26, 0.76, on('concrete', pick(stone)), x + s * 0.4, 0.05 + rand(0, 0.03), z + 0.4, 0.06);
 }
@@ -65,10 +73,10 @@ function verge(g) {
 
 function ground(g) {
   painted ??= paintRoad();
-  pane(g, WIDE, CHUNK, { surface: 'asphalt', color: '#dca060', strength: 1.75 }, 0, 0, 0).rotation.x = -Math.PI / 2;
+  pane(g, WIDE, CHUNK, { surface: 'asphalt', color: '#c88850', strength: 1.45 }, 0, 0, 0).rotation.x = -Math.PI / 2;
   decal(g, painted, WIDE, CHUNK, 0, 0.004, 0).rotation.x = -Math.PI / 2;
   for (const side of [-1, 1]) {
-    pane(g, 2, CHUNK, on('shirakawaMeadow'), side * (ROAD_HALF + 1), 0.012, 0).rotation.x = -Math.PI / 2;
+    for (const [wide, d] of [[0.66, 4.05], [1.1, 5.55]]) pane(g, wide, CHUNK, on('shirakawaMeadow', '#8ca860'), side * d, 0.06, 0).rotation.x = -Math.PI / 2;
     channel(g, side);
   }
   verge(g);
@@ -131,14 +139,16 @@ export const rock = (g, x, y, z, size, mossy = chance(0.5)) => boulder(g, x, y, 
 const road = (extras) => (g) => {
   ground(g);
   pole(g);
+  pollen(g);
   extras(g);
 };
 
 export const roads = [
-  road(() => {}),
-  road((g) => signpost(g, 1, -5)),
+  road((g) => lanternString(g, -3)),
+  road((g) => signpost(g, 1, 3)),
   road((g) => {
     pavingStones(g);
     mirror(g, 1, 4.8);
+    lanternString(g, -7);
   }),
 ];

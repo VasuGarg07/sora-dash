@@ -4,14 +4,17 @@ import { roads } from './road.js';
 import { obstacles } from './obstacles.js';
 import districts from './districts.js';
 import { life } from './life.js';
+import { sky } from './daylight.js';
 
 const mist = { density: 0, height: 2.4, start: 14, clear: 1 };
 
 export default {
   subtitle: 'SHIRAKAWA SUMMER RUN',
   dust: '#e4c08c',
-  startTime: 0.88,
-  mood: { grade: { contrast: 1.05, saturation: 1.08 }, fog: '#5a9878', fogAmount: 0.75, fogNear: 70, fogFar: 205, lens: 0.5, mist },
+  startTime: 0.2,
+  sky,
+  mirror: 42,
+  mood: { grade: { contrast: 1.12, saturation: 1.1 }, fogNear: 55, fogFar: 210, lens: 0.6, mist },
   clouds: { low: 30, cover: 0.95 },
   life: life(mist),
   weathers: [

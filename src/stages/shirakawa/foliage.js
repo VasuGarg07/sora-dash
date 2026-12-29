@@ -51,7 +51,7 @@ export function crown(p, x, y, z, radius, tones, { count = 210, tall = 1, cell =
     const height = at.y / (radius * (1.6 + tall * 0.6));
     const light = out.clone().multiplyScalar(0.8).add(at.clone().setY(at.y * 0.4).normalize()).normalize();
     at.add(new THREE.Vector3(x, y, z));
-    cards.push({ at, facing: out.clone().add(new THREE.Vector3().randomDirection().multiplyScalar(0.55)).normalize(), light, size: radius * rand(0.21, 0.31), cell: chance(0.8) ? cell : 1, tone: tones[Math.min(tones.length - 1, Math.max(0, Math.floor((height + rand(-0.2, 0.2)) * tones.length)))], shade: lobe.tint * (0.5 + 0.55 * Math.min(1, height + Math.max(0, out.y) * 0.4)) });
+    cards.push({ at, facing: out.clone().add(new THREE.Vector3().randomDirection().multiplyScalar(0.55)).normalize(), light, size: radius * rand(0.21, 0.31), cell: chance(0.8) ? cell : 1, tone: tones[Math.min(tones.length - 1, Math.max(0, Math.floor((height + rand(-0.2, 0.2)) * tones.length)))], shade: lobe.tint * (0.26 + 0.82 * Math.min(1, height + Math.max(0, out.y) * 0.4)) });
   }
   leafCards(p, 'shirakawaFoliage', cards);
 }

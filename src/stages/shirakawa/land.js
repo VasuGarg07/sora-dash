@@ -27,16 +27,16 @@ function sheet(g, side, finish, columns, rows, place) {
   return add(g, geometry, finish);
 }
 
-const lush = new THREE.Color('#8fb070'), dry = new THREE.Color('#fff0b0'), shade = new THREE.Color();
-export function land(g, side, tone = '#ffffff') {
+const lush = new THREE.Color('#56783c'), dry = new THREE.Color('#e8e08c'), shade = new THREE.Color();
+export function land(g, side, tone = '#ffffff', from = 5) {
   const { geometry } = sheet(g, side, on('shirakawaMeadow'), 44, 24, (i, z) => {
-    const d = 5 + 90 * (i / 44) ** 1.5;
-    return [d, landHeight(side, d, z)];
+    const d = from + (95 - from) * (i / 44) ** 1.5;
+    return [d, landHeight(side, d, z) + 0.06];
   });
   const { position } = geometry.attributes, colors = [], wave = Math.PI * 2 / CHUNK;
   for (let i = 0; i < position.count; i++) {
     const x = position.getX(i), z = position.getZ(i) * wave;
-    const patch = 0.5 + 0.25 * Math.sin(x * 0.9 + Math.sin(z * 2) * 1.6) + 0.25 * Math.cos(z * 3 + Math.sin(x * 0.5) * 2);
+    const patch = 0.5 + 0.25 * Math.sin(x * 0.28 + Math.sin(z) * 1.4) + 0.25 * Math.cos(z + Math.sin(x * 0.2) * 2);
     shade.lerpColors(lush, dry, patch).multiply(new THREE.Color(tone));
     colors.push(shade.r, shade.g, shade.b);
   }

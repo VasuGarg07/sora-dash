@@ -5,7 +5,7 @@ import { light } from '../../world/clock.js';
 import * as draw from './textures.js';
 import * as leafy from './leafTextures.js';
 
-export const live = { time: { value: 0 }, night: { value: 0 }, day: { value: 1 }, skyHigh: { value: light.skyTop }, skyLow: { value: light.skyLow } };
+export const live = { time: { value: 0 }, night: { value: 0 }, day: { value: 1 }, lamps: { value: 0 }, pollen: { value: 0 }, sunWay: { value: new THREE.Vector3(0, 0, -1) }, sunGlow: { value: new THREE.Color() }, cloudLit: { value: light.cloudLit }, hills: { value: light.tint }, skyHigh: { value: light.skyTop }, skyLow: { value: light.skyLow } };
 
 function animated(material, name, patch) {
   const before = material.onBeforeCompile;
@@ -27,6 +27,12 @@ function foliage(paintIt, size = 1024) {
   const before = material.onBeforeCompile;
   material.onBeforeCompile = (shader) => {
     before(shader);
+    Object.assign(shader.uniforms, live);
+    shader.fragmentShader = `uniform vec3 sunWay, sunGlow;\n${shader.fragmentShader}`;
+    swap(shader, 'fragmentShader', 'opaque_fragment', `
+      vec3 ahead = -inverseTransformDirection(normalize(vViewPosition), viewMatrix);
+      outgoingLight += diffuseColor.rgb * sunGlow * (0.15 + pow(max(0.0, dot(ahead, sunWay)), 5.0));
+      #include <opaque_fragment>`);
     swap(shader, 'fragmentShader', 'alphatest_fragment', `
       vec2 texel = vMapUv * ${size}.0, right = dFdx(texel), down = dFdy(texel);
       float far = max(0.0, 0.5 * log2(max(dot(right, right), dot(down, down))));
@@ -52,7 +58,7 @@ function water(name, color, { flow = 0, stretch = 1, foam = 0 }) {
     swap(shader, 'vertexShader', 'begin_vertex', '#include <begin_vertex>\nspot = position;');
     shader.fragmentShader = `
       uniform float time;
-      uniform vec3 skyHigh, skyLow;
+      uniform vec3 skyHigh, skyLow, cloudLit, hills, sunWay, sunGlow;
       varying vec3 spot;
       float dots(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float ripple(vec2 p) {
@@ -64,11 +70,17 @@ function water(name, color, { flow = 0, stretch = 1, foam = 0 }) {
     swap(shader, 'fragmentShader', 'opaque_fragment', `
       vec2 p = vec2(spot.x * 2.2, spot.z * ${(2.2 / stretch).toFixed(2)} - time * ${flow.toFixed(2)}) + time * 0.12;
       float h = ripple(p);
-      vec3 up = normalize(vec3(h - ripple(p + vec2(0.2, 0.0)), ${foam ? '1.6' : '5.0'}, h - ripple(p + vec2(0.0, 0.2))));
+      vec3 up = normalize(vec3(h - ripple(p + vec2(0.2, 0.0)), ${foam ? '1.6' : '14.0'}, h - ripple(p + vec2(0.0, 0.2))));
       vec3 eye = inverseTransformDirection(normalize(vViewPosition), viewMatrix);
       vec3 mirror = reflect(-eye, up);
-      float graze = 0.22 + 0.7 * pow(1.0 - max(0.0, dot(eye, up)), 2.5);
-      outgoingLight = mix(outgoingLight, mix(skyLow, skyHigh, clamp(mirror.y * 1.5, 0.0, 1.0)) * 0.9, graze);
+      float graze = ${foam ? '0.25' : '0.6'} + 0.4 * pow(1.0 - max(0.0, dot(eye, up)), 2.0);
+      vec3 sky = mix(skyLow, skyHigh, clamp(mirror.y * 2.3, 0.0, 1.0));
+      vec2 puffs = mirror.xz / max(0.12, mirror.y) * 1.3;
+      sky = mix(sky, cloudLit, 0.65 * smoothstep(0.5, 0.75, ripple(puffs) * 0.65 + ripple(puffs * 2.7) * 0.35));
+      float ridge = 0.09 + 0.2 * smoothstep(0.1, 0.8, abs(mirror.x)) + (ripple(mirror.xz * 11.0) - 0.5) * 0.1;
+      sky = mix(hills * vec3(0.07, 0.16, 0.09), sky, smoothstep(ridge - 0.02, ridge + 0.03, mirror.y));
+      float glint = max(0.0, dot(mirror, sunWay));
+      outgoingLight = mix(outgoingLight * 0.5, sky * 0.74, graze) + sunGlow * (pow(glint, 260.0) * 4.0 + pow(glint, 40.0) * 0.2);
       outgoingLight += (skyLow * 0.7 + 0.1) * ${foam.toFixed(2)} * smoothstep(0.66, 0.78, ripple(p * vec2(1.7, 1.0) + 9.0));
       #include <opaque_fragment>`);
   }) };
@@ -83,7 +95,7 @@ function repeating(size, paintIt) {
 const meadow = repeating(1024, draw.paintMeadow), thatch = repeating(512, draw.paintThatch);
 addSurface('shirakawaMeadow', { ...plain({ map: meadow, bumpMap: meadow, bumpScale: 2, roughness: 1 }), metres: 6 });
 addSurface('shirakawaThatch', { ...plain({ map: thatch, bumpMap: thatch, bumpScale: 4, roughness: 1 }), metres: 2.4 });
-addSurface('shirakawaPaddy', water('shirakawaPaddy', '#4a6a52', {}));
+addSurface('shirakawaPaddy', water('shirakawaPaddy', '#2c4030', {}));
 addSurface('shirakawaStream', water('shirakawaStream', '#2c8a86', { flow: 2.6, stretch: 3.5, foam: 0.75 }));
 addSurface('shirakawaTurf', swaying(leafy.paintTurf, 'shirakawaTurf', 0.05));
 addSurface('shirakawaRice', swaying(leafy.paintPaddyRice, 'shirakawaRice', 0.06));
@@ -127,5 +139,20 @@ addSurface('shirakawaSmoke', { gain: 1, unlit: true, material: animated(new THRE
     age = fract(time * 0.09 + normal.x * 7.3);
     transformed.xy += (uv - 0.5) * age * 2.2 + vec2(age * age * 2.6 + sin(time + age * 6.0) * 0.15, age * 4.6);`);
   shader.fragmentShader = `uniform float day;\nvarying float age;\n${shader.fragmentShader}`;
-  swap(shader, 'fragmentShader', 'opaque_fragment', 'outgoingLight *= day;\ndiffuseColor.a *= smoothstep(0.0, 0.12, age) * (1.0 - age) * 0.8;\n#include <opaque_fragment>');
+  swap(shader, 'fragmentShader', 'opaque_fragment', 'outgoingLight *= day;\ndiffuseColor.a *= smoothstep(0.0, 0.12, age) * (1.0 - age) * 0.5;\n#include <opaque_fragment>');
+}) });
+
+addSurface('shirakawaHalo', { gain: 1, unlit: true, material: animated(new THREE.MeshBasicMaterial({
+  vertexColors: true, map: paint(64, 64, draw.paintHalo), transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+}), 'shirakawaHalo', (shader) => {
+  shader.vertexShader = `uniform float lamps;\n${shader.vertexShader}`;
+  swap(shader, 'vertexShader', 'color_vertex', '#include <color_vertex>\nvColor.rgb *= lamps;');
+}) });
+
+addSurface('shirakawaPollen', { gain: 1, unlit: true, material: animated(new THREE.MeshBasicMaterial({
+  vertexColors: true, map: paint(64, 64, draw.paintHalo), transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending,
+}), 'shirakawaPollen', (shader) => {
+  shader.vertexShader = `uniform float time, pollen;\n${shader.vertexShader}`;
+  swap(shader, 'vertexShader', 'color_vertex', '#include <color_vertex>\nvColor.rgb *= pollen * (0.6 + 0.4 * sin(time * 2.0 + normal.x * 50.0));');
+  swap(shader, 'vertexShader', 'begin_vertex', '#include <begin_vertex>\ntransformed += sin(time * (0.3 + 0.4 * abs(normal.zxy)) + normal.xyz * 30.0) * vec3(0.8, 0.5, 0.8);');
 }) });

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { rand, pick } from '../../art/random.js';
 import { live } from './surfaces.js';
+import { lowerSun } from './daylight.js';
 
 const { smoothstep } = THREE.MathUtils;
 const REACH = 62;
@@ -35,8 +36,8 @@ function swarm(place, geometry, count, tones, home) {
 
 export const life = (mist) => (place) => {
   const side = () => pick([-1, 1]);
-  const butterflies = swarm(place, butterfly, 26, ['#ffffff', '#ffd83c', '#ff8a2c', '#6cb8ff', '#ff9cc8'], () => ({ x: side() * rand(4.6, 8.5), y: rand(0.8, 1.8), z: -rand(0, REACH) }));
-  const dragonflies = swarm(place, dragonfly, 22, ['#e0341c', '#f07a1c', '#2c9cc0'], () => ({ x: side() * rand(4.4, 10), y: rand(1.4, 2.8), z: -rand(0, REACH) }));
+  const butterflies = swarm(place, butterfly, 9, ['#ffffff', '#ffd83c', '#ff8a2c', '#6cb8ff', '#ff9cc8'], () => ({ x: side() * rand(4.6, 8.5), y: rand(0.8, 1.8), z: -rand(0, REACH) }));
+  const dragonflies = swarm(place, dragonfly, 10, ['#e0341c', '#f07a1c', '#2c9cc0'], () => ({ x: side() * rand(4.4, 10), y: rand(1.4, 2.8), z: -rand(0, REACH) }));
   const egrets = swarm(place, egret, 9, ['#ffffff'], (i) => ({ row: i - 4 }));
   const body = new THREE.Object3D();
   let time = 0;
@@ -63,8 +64,9 @@ export const life = (mist) => (place) => {
     live.time.value = time;
     live.night.value = light.stars;
     live.day.value = 0.28 + 0.72 * Math.min(1, light.sunPower / 2);
-    const morning = smoothstep(light.lamps, 0.06, 0.28) * (1 - smoothstep(light.stars, 0.08, 0.4));
-    mist.density = 0.06 * morning;
+    lowerSun(place.parent, light);
+    const sunLow = 1 - smoothstep(light.sunHeight, 50, 95), dawn = smoothstep(light.lamps, 0.06, 0.28) * (1 - smoothstep(light.lamps, 0.32, 0.45));
+    mist.density = 0.006 + 0.014 * sunLow + 0.035 * dawn;
     const out = weather === 'rain' ? 0 : 1 - smoothstep(light.stars, 0.5, 0.8);
 
     show(butterflies, out, (one, t) => {

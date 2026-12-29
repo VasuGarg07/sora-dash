@@ -124,3 +124,10 @@ export function paintPuff(c, w) {
     c.fillRect(0, 0, w, w);
   }
 }
+
+export function paintHalo(c, w) {
+  const spot = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
+  [[0, 'rgba(255,255,255,1)'], [0.3, 'rgba(255,255,255,.36)'], [1, 'rgba(255,255,255,0)']].forEach(([at, color]) => spot.addColorStop(at, color));
+  c.fillStyle = spot;
+  c.fillRect(0, 0, w, w);
+}

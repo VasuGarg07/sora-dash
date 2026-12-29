@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { cyl, group } from '../../art/shapes.js';
+import { cyl, group, branch } from '../../art/shapes.js';
 import { on } from '../../art/surfaces.js';
 import { rand, pick, chance } from '../../art/random.js';
 import { grow } from '../../flora/grammar.js';
@@ -10,9 +10,9 @@ import { landHeight } from './land.js';
 
 const up = new THREE.Vector3(0, 1, 0);
 export const summer = ['#356a24', '#5a9a30', '#98cc4a'];
-const forestTones = [['#2f5a26', '#4c8432', '#7fb04a'], ['#284f2e', '#3c7440', '#669c58'], ['#48691f', '#76982e', '#b2c654'], ['#3a5c2c', '#5c7e3a', '#96a85c'], ['#2c6034', '#4f9048', '#9cc878']];
-const cedarTones = [['#2f6438', '#3f7a42', '#578f4c'], ['#35603a', '#4b7a48', '#6c9458'], ['#4c7034', '#64893e', '#84a24c']];
-const turfTones = ['#7fae48', '#94bc54', '#6c9c40', '#a8c464', '#b8b868', '#5c8c3c'];
+const forestTones = [['#1f4520', '#35682a', '#8aa83c'], ['#1c4028', '#2c6038', '#5c9454'], ['#3c5a1c', '#6c8c28', '#c0c84c'], ['#28481f', '#446a30', '#8c9c48'], ['#1f4c2c', '#3c7c40', '#8cb860']];
+const cedarTones = [['#1f4c2c', '#2c6034', '#45783c'], ['#234a2c', '#366238', '#588044'], ['#38582a', '#4e7230', '#7c9440']];
+const turfTones = ['#5c8c34', '#6e9c3c', '#4a7a30', '#88a844', '#a8a450', '#3e6c2c'];
 export const turf = () => pick(turfTones);
 
 export function standing(x, y, z, size, tone) {
@@ -82,6 +82,20 @@ export function cedar(p, x, y, z, height, cards, bare = 0.12) {
   const plant = group(p, x, y, z), wide = height * rand(0.17, 0.23);
   cyl(plant, height * 0.004, height * (cards > 200 ? 0.03 : 0.018), height * 0.94, on('bark', '#c08a68'), 0, height * 0.47, 0, cards > 200 ? 12 : 6);
   boughs(plant, height, wide, Math.round(cards > 200 ? cards * 0.42 : cards), bare, pick(cedarTones));
+}
+
+export function overhang(g, side, z, { tones = pick(forestTones), high = rand(5.6, 6.6), at = 6.5 } = {}) {
+  const x = side * at, bark = on('bark', '#96785c');
+  branch(g, [[x, -0.2, z], [x + side * 0.25, high * 0.4, z + 0.2], [x - side * 0.3, high * 0.85, z], [x - side * 1.2, high * 1.2, z]], 0.42, 0.2, bark);
+  for (const [dx, dy, dz, r] of [[-2.9, 0.2, 0.6, 2.1], [-1.2, 1.4, -1.9, 2.3], [0.9, 0.9, 1.5, 2.4], [2.4, 0, -0.9, 2.2], [0.2, 2.6, 0, 2.3]]) {
+    branch(g, [[x - side * 0.3, high * 0.8, z], [x + side * dx * 0.6, high + dy * 0.6, z + dz * 0.6], [x + side * dx, high + dy + 0.9, z + dz]], 0.16, 0.05, bark);
+    crown(g, x + side * dx, high + dy - 0.5, z + dz, r, tones, { count: 230, tall: 0.6 });
+  }
+}
+
+export function pollen(g) {
+  const facing = new THREE.Vector3(0, 0, 1);
+  leafCards(g, 'shirakawaPollen', Array.from({ length: 46 }, () => ({ at: new THREE.Vector3(rand(-8, 8), rand(0.5, 4.6), rand(-12, 12)), facing, light: new THREE.Vector3().randomDirection(), size: rand(0.025, 0.06), tone: '#ffd98a', upright: true })));
 }
 
 export function woods(g, side, from, rows = 6) {

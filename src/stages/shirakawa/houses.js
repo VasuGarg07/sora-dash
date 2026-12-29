@@ -4,6 +4,7 @@ import { on, glow } from '../../art/surfaces.js';
 import { rand, pick } from '../../art/random.js';
 import { leafCards } from './foliage.js';
 import { timber, rock } from './road.js';
+import { eaveGarland } from './festive.js';
 
 const dark = timber('#7a5438', 1.25), mid = timber('#a87850'), pale = timber('#d8ac78', 1.5);
 const straw = (color = '#e8d0a0', strength = 1.15) => ({ surface: 'shirakawaThatch', color, strength });
@@ -44,12 +45,14 @@ export function thatched(g, x, z, { width = 8.4, length = 8, rise = 7.6, tone } 
     const eave = box(face, width * 0.98, 0.16, 1.15, straw('#b89860'), 0, 3.0, 0.5);
     eave.rotation.x = 0.36;
     soft(face, width * 0.8, 0.12, 0.8, pale, 0, 0.6, 0.45, 0.03);
+    if (end > 0) eaveGarland(face, width * 0.9, 2.72, 1.02);
   }
   for (const s of [-1, 1]) {
     const face = group(lot, s * (width / 2 + 0.01), 0, 0);
     face.rotation.y = s * Math.PI / 2;
     shutters(face, length * 0.8, 1.45, 1.4, 5);
     soft(face, length * 0.8, 0.1, 0.7, pale, 0, 0.6, 0.35, 0.03);
+    if (s * x < 0) eaveGarland(face, length * 0.8, 2.1, 0.62);
   }
   leafCards(lot, 'shirakawaSmoke', Array.from({ length: 9 }, () => ({
     at: new THREE.Vector3(rand(-0.15, 0.15), top + 0.3, length * 0.2), facing: new THREE.Vector3(0, 0, 1), light: new THREE.Vector3().randomDirection(), size: 0.3, tone: '#f0f2f4', upright: true,
