@@ -1,20 +1,23 @@
 import * as THREE from 'three';
 import { cyl, group } from '../../art/shapes.js';
 import { on } from '../../art/surfaces.js';
-import { rand, pick } from '../../art/random.js';
+import { rand, pick, chance } from '../../art/random.js';
 import { grow } from '../../flora/grammar.js';
 import { trace } from '../../flora/turtle.js';
-import { leafCards, clusterCards } from '../../flora/leaves.js';
+import { clusterCards } from '../../flora/leaves.js';
+import { leafCards, crown, boughs } from './foliage.js';
 import { landHeight } from './land.js';
 
 const up = new THREE.Vector3(0, 1, 0);
 export const summer = ['#356a24', '#5a9a30', '#98cc4a'];
-const forestTones = [['#2c5c26', '#4a8a30', '#86bc48'], ['#2a5a30', '#3f8040', '#6cae58'], ['#3c6a20', '#66a030', '#a8d050']];
-const cedarTones = ['#1f4a2a', '#2f6a34', '#4c8c40'];
+const forestTones = [['#2f5a26', '#4c8432', '#7fb04a'], ['#284f2e', '#3c7440', '#669c58'], ['#48691f', '#76982e', '#b2c654'], ['#3a5c2c', '#5c7e3a', '#96a85c'], ['#2c6034', '#4f9048', '#9cc878']];
+const cedarTones = [['#2f6438', '#3f7a42', '#578f4c'], ['#35603a', '#4b7a48', '#6c9458'], ['#4c7034', '#64893e', '#84a24c']];
+const turfTones = ['#7fae48', '#94bc54', '#6c9c40', '#a8c464', '#b8b868', '#5c8c3c'];
+export const turf = () => pick(turfTones);
 
 export function standing(x, y, z, size, tone) {
   const angle = rand(-0.9, 0.9);
-  return { at: new THREE.Vector3(x, y + size * 0.92, z), facing: new THREE.Vector3(Math.sin(angle), 0, Math.cos(angle)), light: up, size, tone, upright: true };
+  return { at: new THREE.Vector3(x, y + size * 0.92, z), facing: new THREE.Vector3(Math.sin(angle), 0, Math.cos(angle)), light: new THREE.Vector3(rand(-0.25, 0.25), 1, rand(-0.1, 0.4)).normalize(), size, tone, upright: true, rooted: true };
 }
 
 function patch(g, surface, side, [from, to], count, size, tones, y = 0) {
@@ -24,17 +27,31 @@ function patch(g, surface, side, [from, to], count, size, tones, y = 0) {
   }));
 }
 
-export const grassy = (g, side, reach, count, size = [0.14, 0.3]) => patch(g, 'shirakawaBlades', side, reach, count, size, ['#6fae38', '#8cc648', '#5a9a30', '#a4d458']);
-export const wildflowers = (g, side, reach, count) => patch(g, 'shirakawaWildflowers', side, reach, count, [0.24, 0.4], ['#ffffff', '#f4f4e4']);
+export const grassy = (g, side, reach, count, size = [0.16, 0.36]) => leafCards(g, 'shirakawaTurf', Array.from({ length: Math.round(count * 1.7) }, () => {
+  const d = rand(...reach), z = rand(-12, 12), lush = 0.5 + 0.5 * Math.sin(d * 1.3 + Math.sin(z * 0.7) * 2) * Math.cos(z * 0.9);
+  return standing(side * d, landHeight(side, d, z), z, rand(...size) * (0.6 + 0.6 * lush), turf());
+}));
+
+export function wildflowers(g, side, [from, to], count) {
+  const cards = [];
+  while (cards.length < count * 2.6) {
+    const d = rand(from, to), z = rand(-11.5, 11.5), cell = Math.floor(rand(0, 4)), spread = rand(0.3, 1.2);
+    for (let i = rand(3, 12); i > 0; i--) {
+      const at = Math.min(to, Math.max(from, d + rand(-0.5, 0.5) * spread)), dz = z + (rand(-1, 1) + rand(-1, 1)) * spread * 0.7;
+      cards.push({ ...standing(side * at, landHeight(side, at, dz), dz, rand(0.16, 0.33), pick(['#ffffff', '#f0f0e0', '#e4ead4'])), cell });
+    }
+  }
+  leafCards(g, 'shirakawaBlooms', cards);
+}
 export const ferns = (g, side, reach, count) => patch(g, 'shirakawaFern', side, reach, count, [0.3, 0.6], ['#5aa040', '#78b84c', '#468a38']);
 
-export function bush(p, x, y, z, size, tones = summer, surface = 'leaves', count = 60) {
+export function bush(p, x, y, z, size, tones = summer, surface = 'shirakawaFoliage', count = 90) {
   const tips = Array.from({ length: 7 }, () => new THREE.Vector3(rand(-0.6, 0.6), rand(0.2, 0.7), rand(-0.6, 0.6)).multiplyScalar(size));
-  leafCards(group(p, x, y, z), surface, clusterCards(tips, count, size * 0.42, size * 0.24, tones));
+  leafCards(group(p, x, y, z), surface, clusterCards(tips, count, size * 0.42, size * 0.26, tones));
 }
 
 export function hydrangea(p, x, y, z, size = rand(0.6, 0.85)) {
-  bush(p, x, y, z, size, summer, 'leaves', 110);
+  bush(p, x, y, z, size, summer, 'shirakawaFoliage', 130);
   const tones = pick([['#3c50c8', '#6c84f4', '#a8b8ff'], ['#7a3cc0', '#a870ec', '#d8b0ff'], ['#c04890', '#f080b8', '#ffc0dc']]);
   const heads = Array.from({ length: 13 }, () => {
     const a = rand(0, 6.3), tilt = rand(0.15, 1.2);
@@ -57,46 +74,39 @@ export function tree(p, x, y, z, { step = 0.95, cards = 1100, tones = summer } =
   const plant = group(p, x, y - 0.1, z);
   const { segments, tips } = trace(grow('FFA', treeRules, 4), { step: step * rand(0.9, 1.1), angle: 0.55, spin: 2.1, radius: step * 0.26, thin: 0.92, shrink: 0.8, droop: 0.03 });
   segments.filter(({ start }) => start > 0.04).forEach((segment) => limb(plant, segment, on('bark', '#a88a6c')));
-  leafCards(plant, 'leaves', clusterCards(tips, cards, step * 1.15, step * 0.42, tones));
+  const cell = Math.floor(rand(0, 4));
+  leafCards(plant, 'shirakawaFoliage', clusterCards(tips, Math.round(cards * 1.7), step * 1.15, step * 0.46, tones).map((card) => ({ ...card, cell })));
 }
 
 export function cedar(p, x, y, z, height, cards, bare = 0.12) {
-  const plant = group(p, x, y, z), wide = height * 0.2, size = height * (cards > 200 ? 0.04 : 0.1);
-  cyl(plant, height * 0.008, height * 0.032, height * 0.94, on('bark', '#c08a68'), 0, height * 0.47, 0, cards > 200 ? 12 : 6);
-  leafCards(plant, 'shirakawaCedar', Array.from({ length: cards }, () => {
-    const t = Math.random() ** 1.35, tier = (t * 11) % 1, a = rand(0, Math.PI * 2);
-    const out = wide * (1 - t) ** 0.75 * (1 - tier * 0.45) * Math.sqrt(rand(0.35, 1)) + 0.08;
-    const facing = new THREE.Vector3(Math.cos(a), rand(0.1, 0.9), Math.sin(a) + 0.5).normalize();
-    return {
-      at: new THREE.Vector3(Math.cos(a) * out, height * (bare + (1 - bare) * t), Math.sin(a) * out), facing, light: facing,
-      size: size * rand(0.8, 1.25) * (1.1 - t * 0.55), tone: pick(cedarTones), shade: 0.55 + 0.5 * (1 - tier) * rand(0.7, 1), upright: true,
-    };
-  }));
+  const plant = group(p, x, y, z), wide = height * rand(0.17, 0.23);
+  cyl(plant, height * 0.004, height * (cards > 200 ? 0.03 : 0.018), height * 0.94, on('bark', '#c08a68'), 0, height * 0.47, 0, cards > 200 ? 12 : 6);
+  boughs(plant, height, wide, Math.round(cards > 200 ? cards * 0.42 : cards), bare, pick(cedarTones));
 }
 
-export function woods(g, side, from) {
-  for (let row = 0; row < 6; row++)
+export function woods(g, side, from, rows = 6) {
+  for (let row = 0; row < rows; row++)
     for (let i = 0; i < 6; i++) {
       const d = from + row * 5.2 + rand(-1.6, 1.6), z = -12 + (i + rand(0.1, 0.9)) * 4, y = landHeight(side, d, z) - 0.4;
-      if ((i + row) % 3 === 0) cedar(g, side * d, y, z, rand(9, 13), 130, 0.04);
-      else bush(g, side * d, y, z, rand(3, 4.4), pick(forestTones), 'leaves', 120);
+      if (chance(0.38)) cedar(g, side * d, y, z, rand(8, 14), 130, 0.04);
+      else crown(g, side * d, y, z, rand(2.3, 3.7), pick(forestTones), { tall: rand(0.8, 1.5) });
     }
 }
 
 export function sunflowers(g, side, [from, to]) {
   const heads = [], leaves = [];
   for (let d = from; d < to; d += 1) for (let z = -11.6; z < 12; z += 0.85) {
-    const x = side * (d + rand(-0.22, 0.22)), at = z + rand(-0.25, 0.25), tall = rand(1.35, 1.95), y = landHeight(side, d, z);
-    const facing = new THREE.Vector3(rand(-0.35, 0.35) - side * 0.35, rand(0.05, 0.4), 1).normalize();
+    const x = side * (d + rand(-0.22, 0.22)), at = z + rand(-0.25, 0.25), tall = rand(1.2, 2.05), y = landHeight(side, d, z);
+    const facing = new THREE.Vector3(rand(-0.8, 0.8) - side * 0.35, rand(-0.25, 0.5), 1).normalize();
     cyl(g, 0.022, 0.034, tall, '#5c9434', x, y + tall / 2, at, 4);
-    heads.push({ at: new THREE.Vector3(x, y + tall, at).addScaledVector(facing, 0.08), facing, light: facing, size: rand(0.34, 0.46), tone: pick(['#ffffff', '#fff0d0']), upright: true });
+    heads.push({ at: new THREE.Vector3(x, y + tall, at).addScaledVector(facing, 0.08), facing, light: facing, size: rand(0.24, 0.44), tone: pick(['#ffffff', '#ffe8b8', '#f4dca0', '#fff4dc']), upright: true });
     for (let i = 0; i < 4; i++) {
       const a = rand(0, 6.3), leaf = new THREE.Vector3(Math.cos(a) * 0.5, 0.8, Math.sin(a) * 0.5).normalize();
       leaves.push({ at: new THREE.Vector3(x + Math.cos(a) * 0.2, y + tall * rand(0.2, 0.85), at + Math.sin(a) * 0.2), facing: leaf, light: leaf, size: rand(0.2, 0.3), tone: pick(summer), shade: rand(0.7, 1) });
     }
   }
   leafCards(g, 'shirakawaSunflower', heads);
-  leafCards(g, 'leaves', leaves);
+  leafCards(g, 'shirakawaFoliage', leaves);
 }
 
 export function fireflies(g, side, [from, to], count) {

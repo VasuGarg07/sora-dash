@@ -2,14 +2,13 @@ import * as THREE from 'three';
 import { paint } from '../../art/canvas.js';
 import { pane, box, soft, cyl, ball, group, decal, wire, lampGlow, sign, add } from '../../art/shapes.js';
 import { on, glow } from '../../art/surfaces.js';
-import { leafCards } from '../../flora/leaves.js';
+import { leafCards } from './foliage.js';
 import { rand, pick, chance } from '../../art/random.js';
-import { standing } from './plants.js';
+import { standing, turf } from './plants.js';
 import { CHUNK, ROAD_HALF } from '../../config.js';
 
 const PX = 72, WIDE = ROAD_HALF * 2;
 const stone = ['#b8b6a4', '#a0a290', '#c8c4b0', '#92987e'];
-const blade = ['#6fae38', '#8cc648', '#5a9a30', '#a4d458'];
 export const timber = (color = '#b98a5e', strength = 1.4) => ({ surface: 'bark', color, strength });
 
 const paintRoad = () => paint(WIDE * PX, CHUNK * PX, (c, w, h) => {
@@ -21,27 +20,27 @@ const paintRoad = () => paint(WIDE * PX, CHUNK * PX, (c, w, h) => {
     c.fillStyle = track;
     c.fillRect(x - half, 0, half * 2, h);
   }
-  for (let i = 0; i < 2600; i++) {
+  for (let i = 0; i < 4200; i++) {
     c.fillStyle = pick(['rgba(255,240,210,.6)', 'rgba(110,80,50,.45)', 'rgba(170,150,120,.7)', 'rgba(90,64,40,.4)']);
     c.beginPath();
     c.ellipse(rand(0, w), rand(0, h), rand(1, 4.5), rand(1, 3.4), rand(0, 3), 0, 7);
     c.fill();
   }
-  const turf = (x, spread, count) => {
+  const sprout = (x, spread, count) => {
     for (let i = 0; i < count; i++) {
       const y = rand(0, h), wide = spread * (0.6 + 0.4 * Math.sin(y / h * Math.PI * 6 + x));
-      c.strokeStyle = pick(['#6a9c3a', '#86b84a', '#547f2c', '#9cc858']);
-      c.lineWidth = rand(1.5, 3.5);
+      c.strokeStyle = pick(['#5c8238', '#789c48', '#4a6e2c', '#94ac58', '#a49c58']);
+      c.lineWidth = rand(0.8, 1.9);
       c.beginPath();
       const at = x + (rand(-1, 1) + rand(-1, 1)) / 2 * wide;
       c.moveTo(at, y);
-      c.lineTo(at + rand(-6, 6), y - rand(6, 17));
+      c.lineTo(at + rand(-6, 6), y - rand(4, 12));
       c.stroke();
     }
   };
   for (const s of [-1, 1]) {
-    turf(w / 2 + s * 1.2 * PX, 0.27 * PX, 4200);
-    turf(w / 2 + s * ROAD_HALF * PX, 0.55 * PX, 7000);
+    sprout(w / 2 + s * 1.2 * PX, 0.25 * PX, 9000);
+    sprout(w / 2 + s * ROAD_HALF * PX, 0.55 * PX, 14000);
   }
 });
 
@@ -57,11 +56,11 @@ function channel(g, side) {
 function verge(g) {
   const tufts = [];
   for (const s of [-1, 1]) {
-    for (let i = 0; i < 230; i++) tufts.push(standing(s * rand(3.72, 4.25), 0, rand(-12, 12), rand(0.08, 0.17), pick(blade)));
-    for (let i = 0; i < 260; i++) tufts.push(standing(s * rand(5.2, 6.3), 0, rand(-12, 12), rand(0.13, 0.3), pick(blade)));
-    for (let i = 0; i < 90; i++) tufts.push(standing(s * (1.2 + rand(-0.12, 0.12)), 0, rand(-12, 12), rand(0.04, 0.085), pick(blade)));
+    for (let i = 0; i < 330; i++) tufts.push(standing(s * rand(3.72, 4.25), 0, rand(-12, 12), rand(0.08, 0.17), turf()));
+    for (let i = 0; i < 420; i++) tufts.push(standing(s * rand(5.2, 6.3), 0, rand(-12, 12), rand(0.13, 0.32), turf()));
+    for (let i = 0; i < 260; i++) tufts.push(standing(s * (1.2 + rand(-0.17, 0.17)), 0, rand(-12, 12), rand(0.05, 0.1), turf()));
   }
-  leafCards(g, 'shirakawaBlades', tufts);
+  leafCards(g, 'shirakawaTurf', tufts);
 }
 
 function ground(g) {

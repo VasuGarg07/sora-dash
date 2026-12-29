@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { box, soft, cyl, ball, lathe, pane, group, sign, halo } from '../../art/shapes.js';
 import { on, glow } from '../../art/surfaces.js';
 import { rand, pick } from '../../art/random.js';
-import { leafCards } from '../../flora/leaves.js';
+import { leafCards } from './foliage.js';
 import { timber } from './road.js';
 import { bush, standing, summer } from './plants.js';
 
@@ -144,7 +144,7 @@ export function vegetables(g, side, d, z, rows = 4, length = 6) {
       } else if (kind === 'greens') leafy.push(standing(x, 0.22, z + at, 0.2, pick(summer)), standing(x, 0.22, z + at, 0.17, pick(summer)));
       else {
         cyl(g, 0.018, 0.018, 1.5, on('matte', '#c8b060'), x, 0.95, z + at, 5);
-        bush(g, x, 0.35, z + at, 0.5, summer, 'leaves', 22);
+        bush(g, x, 0.35, z + at, 0.5, summer, 'shirakawaFoliage', 26);
         for (let k = 0; k < 4; k++) {
           const fruit = ball(g, 0.075, on('plastic', kind === 'tomato' ? pick(['#e8301c', '#f05028', '#90b040']) : '#4c2472'), x + rand(-0.24, 0.24), rand(0.5, 1), z + at + rand(-0.1, 0.25));
           if (kind === 'eggplant') fruit.scale.y = 1.9;

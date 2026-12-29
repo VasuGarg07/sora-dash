@@ -1,7 +1,7 @@
 import { box, soft, cyl, ball, group, sign } from '../../art/shapes.js';
 import { on } from '../../art/surfaces.js';
 import { rand, pick } from '../../art/random.js';
-import { leafCards } from '../../flora/leaves.js';
+import { leafCards } from './foliage.js';
 import { standing } from './plants.js';
 import { timber } from './road.js';
 import { sheaf } from './props.js';

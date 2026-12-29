@@ -20,9 +20,9 @@ function stroke(c, colors, length, lean, thick) {
 }
 
 export function paintMeadow(c, w) {
-  c.fillStyle = '#5b9130';
+  c.fillStyle = '#5c8636';
   c.fillRect(0, 0, w, w);
-  scatter(c, w, 9000, () => stroke(c, ['#477a22', '#6ea338', '#86ba45', '#3b6a1f', '#9cc653'], [8, 26], 9, [1.5, 3.5]));
+  scatter(c, w, 26000, () => stroke(c, ['#48702a', '#6c943e', '#84a84c', '#3c6024', '#9cb45c', '#a8a45c'], [5, 16], 6, [0.8, 1.9]));
 }
 
 export function paintThatch(c, w) {
@@ -62,41 +62,6 @@ export function paintCabin(c, w, h) {
   for (const x of [0.12, 0.6]) c.fillRect(x * w, h * 0.6, w * 0.26, h * 0.12);
 }
 
-export function paintCedar(c, w) {
-  c.clearRect(0, 0, w, w);
-  c.lineCap = 'round';
-  for (let i = 0; i < 40; i++) {
-    const angle = rand(0, Math.PI * 2), far = Math.sqrt(Math.random()) * w * 0.3;
-    c.save();
-    c.translate(w / 2 + Math.cos(angle) * far, w / 2 + Math.sin(angle) * far);
-    c.rotate(rand(-0.9, 0.9));
-    c.strokeStyle = pick(['#ffffff', '#dfe8d4', '#bccbae']);
-    for (let n = 0; n < 9; n++) {
-      c.lineWidth = 3.6;
-      for (const s of [-1, 1]) {
-        c.beginPath();
-        c.moveTo(0, n * 6 - 26);
-        c.quadraticCurveTo(s * (12 - n * 0.6), n * 6 - 24, s * (24 - n * 1.6), n * 6 - 4);
-        c.stroke();
-      }
-    }
-    c.restore();
-  }
-}
-
-export function paintRice(c, w) {
-  c.clearRect(0, 0, w, w);
-  for (let i = 0; i < 22; i++) {
-    const x = w / 2 + rand(-0.1, 0.1) * w, lean = rand(-0.44, 0.44) * w, tall = rand(0.6, 0.98) * w;
-    c.fillStyle = pick(['#ffffff', '#e4efc0', '#c4dc94']);
-    c.beginPath();
-    c.moveTo(x - 6, w);
-    c.quadraticCurveTo(x + lean * 0.15, w - tall * 0.8, x + lean, w - tall * (1 - Math.abs(lean / w) * 0.5));
-    c.quadraticCurveTo(x + lean * 0.3 + 9, w - tall * 0.6, x + 7, w);
-    c.fill();
-  }
-}
-
 export function paintSunflower(c, w) {
   c.clearRect(0, 0, w, w);
   c.translate(w / 2, w / 2);
@@ -122,30 +87,6 @@ export function paintSunflower(c, w) {
   for (let i = 0; i < 130; i++) {
     const r = Math.sqrt(i / 130) * w * 0.185, a = i * 2.39996;
     c.fillRect(Math.cos(a) * r, Math.sin(a) * r, 2.4, 2.4);
-  }
-}
-
-export function paintWildflowers(c, w) {
-  c.clearRect(0, 0, w, w);
-  for (let i = 0; i < 9; i++) {
-    const x = rand(0.14, 0.86) * w, y = rand(0.12, 0.55) * w, size = rand(13, 21), petals = pick([5, 8]);
-    c.strokeStyle = pick(['#5c9434', '#7cb044']);
-    c.lineWidth = 6;
-    c.beginPath();
-    c.moveTo(w / 2 + (x - w / 2) * 0.5, w);
-    c.quadraticCurveTo(x, w * 0.75, x, y);
-    c.stroke();
-    c.fillStyle = pick(['#ffffff', '#ff7fb0', '#ffd23c', '#8f7cf0', '#ff6a4c', '#6cb4ff']);
-    for (let p = 0; p < petals; p++) {
-      const a = p / petals * Math.PI * 2;
-      c.beginPath();
-      c.ellipse(x + Math.cos(a) * size * 0.7, y + Math.sin(a) * size * 0.7, size * 0.6, size * 0.38, a, 0, Math.PI * 2);
-      c.fill();
-    }
-    c.fillStyle = '#ffb41e';
-    c.beginPath();
-    c.arc(x, y, size * 0.36, 0, Math.PI * 2);
-    c.fill();
   }
 }
 

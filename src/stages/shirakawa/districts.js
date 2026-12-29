@@ -1,30 +1,30 @@
 import { box, soft } from '../../art/shapes.js';
 import { on } from '../../art/surfaces.js';
-import { leafCards } from '../../flora/leaves.js';
+import { leafCards } from './foliage.js';
 import { rand, pick } from '../../art/random.js';
 import { land, ribbon, hillFrom, bend } from './land.js';
-import { grassy, wildflowers, ferns, tree, cedar, woods, hydrangea, sunflowers, fireflies, standing, bush } from './plants.js';
+import { grassy, wildflowers, ferns, tree, cedar, woods, hydrangea, sunflowers, fireflies, standing, bush, turf } from './plants.js';
 import { rock } from './road.js';
 import { thatched, storehouse, watermill, carpStreamers, hut } from './houses.js';
 import { scarecrow, egret, torii, smallShrine, stoneLantern, jizo, redBridge, woodenRail, dryingRack, vegetables, farmStall, woodPile } from './props.js';
 import { platform, railway, train, railCrossing } from './station.js';
 
-const turf = on('shirakawaMeadow', '#e4f0c4');
-const riceTones = ['#56a828', '#74c236', '#3f8f24'];
+const bank = on('shirakawaMeadow', '#e4f0c4');
+const riceTones = ['#7cb648', '#94c654', '#68a03c'];
 
 function paddy(g, side, from, to, base, level, index) {
-  ribbon(g, side, turf, [[from, base - 0.05], [from + 0.45, level + 0.16], [from + 0.95, level + 0.16], [from + 1.1, level - 0.05]], index);
+  ribbon(g, side, bank, [[from, base - 0.05], [from + 0.45, level + 0.16], [from + 0.95, level + 0.16], [from + 1.1, level - 0.05]], index);
   ribbon(g, side, on('shirakawaPaddy'), [[from + 1, level], [to + 0.7, level]], index);
-  for (const end of [-1, 1]) box(g, to - from + 0.3, level + 0.16, 0.5, turf, side * ((from + to) / 2 + 0.45 + bend(12, index)), (level + 0.16) / 2, end * 11.75);
+  for (const end of [-1, 1]) box(g, to - from + 0.3, level + 0.16, 0.5, bank, side * ((from + to) / 2 + 0.45 + bend(12, index)), (level + 0.16) / 2, end * 11.75);
   const rice = [], tufts = [];
   for (let d = from + 1.55; d < to + 0.1; d += 0.95) for (let z = -11.2; z < 11.3; z += 0.42) for (let k = 0; k < 2; k++)
     rice.push(standing(side * (d + bend(z, index) + rand(-0.05, 0.05)), level, z + rand(-0.05, 0.05), rand(0.19, 0.27), pick(riceTones)));
-  for (let i = 0; i < 170; i++) {
+  for (let i = 0; i < 330; i++) {
     const z = rand(-12, 12), in_ = rand(0, 1);
-    tufts.push(standing(side * (from + in_ + bend(z, index)), base + (level + 0.12 - base) * Math.min(1, in_ / 0.45), z, rand(0.1, 0.24), pick(['#6fae38', '#8cc648', '#a4d458'])));
+    tufts.push(standing(side * (from + in_ + bend(z, index)), base + (level + 0.12 - base) * Math.min(1, in_ / 0.45), z, rand(0.1, 0.24), turf()));
   }
   leafCards(g, 'shirakawaRice', rice);
-  leafCards(g, 'shirakawaBlades', tufts);
+  leafCards(g, 'shirakawaTurf', tufts);
 }
 
 const mountainSteps = [0.1, 1.15, 2.4, 3.8, 5.3], valleySteps = [0.1, 0.1, 0.1, 0.5, 1, 1.6];
@@ -41,7 +41,7 @@ function terraces(g, side, variant) {
     tree(g, side * (second + 5), 0.1, 6);
   } else if (variant === 0) {
     const y = steps[2] + 0.16, x = side * (6.5 + 2 * deep + 2.2);
-    soft(g, 4.6, y + 0.3, 7, turf, x + side, y / 2, -3, 0.2);
+    soft(g, 4.6, y + 0.3, 7, bank, x + side, y / 2, -3, 0.2);
     smallShrine(g, x + side * 0.4, y + 0.25, -4.4, -side * 0.35);
     tree(g, x + side * 2, y, -6, { step: 0.85, cards: 900 });
   } else if (variant === 1) {
@@ -104,8 +104,8 @@ function forest(g, side, variant) {
   land(g, side, '#a8bc84');
   if (wet) stream(g, side);
   for (let row = 0; row < 4; row++) for (let i = 0; i < 4; i++)
-    cedar(g, side * (near + row * 5 + rand(-0.9, 0.9)), 0, -12 + (i + rand(0.25, 0.75)) * 6, rand(13, 18), row < 2 ? 900 : 260);
-  woods(g, side, Math.max(near + 19, hillFrom(side)));
+    cedar(g, side * (near + row * 5 + rand(-0.9, 0.9)), 0, -12 + (i + rand(0.25, 0.75)) * 6, rand(13, 18), row < 1 ? 850 : row < 2 ? 550 : 150);
+  woods(g, side, Math.max(near + 19, hillFrom(side)), 3);
   ferns(g, side, wet ? [12, 22] : [6.4, 20], 520);
   ferns(g, side, [5.4, 7], 70);
   grassy(g, side, [6, 20], 420);

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { box, soft, cyl, ball, pane, group, extrude, outlineShape, sign, wire } from '../../art/shapes.js';
 import { on, glow } from '../../art/surfaces.js';
 import { rand, pick } from '../../art/random.js';
-import { leafCards } from '../../flora/leaves.js';
+import { leafCards } from './foliage.js';
 import { timber, rock } from './road.js';
 
 const dark = timber('#7a5438', 1.25), mid = timber('#a87850'), pale = timber('#d8ac78', 1.5);

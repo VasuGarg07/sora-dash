@@ -3,7 +3,7 @@ import { box, soft, cyl, ball, lathe, group, lampGlow, sideProfile, sign, ring }
 import { on, glow } from '../../art/surfaces.js';
 import { rand } from '../../art/random.js';
 import { timber } from './road.js';
-import { leafCards } from '../../flora/leaves.js';
+import { leafCards } from './foliage.js';
 import { standing } from './plants.js';
 
 const dark = on('plastic', '#1c1e20'), glass = on('glass', '#46606c'), chrome = on('chrome', '#e8e8ea'), rubber = on('rubber', '#1a1a1c');

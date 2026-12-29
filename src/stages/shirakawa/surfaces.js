@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { addSurface, plain, leafMaterial, lightbox } from '../../art/surfaces.js';
 import { paint } from '../../art/canvas.js';
-import { paintGrass } from '../../art/interiors.js';
 import { light } from '../../world/clock.js';
 import * as draw from './textures.js';
+import * as leafy from './leafTextures.js';
 
 export const live = { time: { value: 0 }, night: { value: 0 }, day: { value: 1 }, skyHigh: { value: light.skyTop }, skyLow: { value: light.skyLow } };
 
@@ -20,12 +20,29 @@ function animated(material, name, patch) {
 
 const swap = (shader, stage, chunk, code) => (shader[stage] = shader[stage].replace(`#include <${chunk}>`, code));
 
+function foliage(paintIt, size = 1024) {
+  const material = leafMaterial(() => {});
+  material.map = leafy.cutOut(size, paintIt);
+  material.alphaTest = 0.35;
+  const before = material.onBeforeCompile;
+  material.onBeforeCompile = (shader) => {
+    before(shader);
+    swap(shader, 'fragmentShader', 'alphatest_fragment', `
+      vec2 texel = vMapUv * ${size}.0, right = dFdx(texel), down = dFdy(texel);
+      float far = max(0.0, 0.5 * log2(max(dot(right, right), dot(down, down))));
+      diffuseColor.a = min(1.0, diffuseColor.a * (1.0 + far * 0.55));
+      #include <alphatest_fragment>`);
+  };
+  material.customProgramCacheKey = () => `shirakawaLeaf${size}`;
+  return material;
+}
+
 function swaying(paintIt, name, reach) {
-  return { gain: 1, material: animated(leafMaterial(paintIt), name, (shader) => {
+  return { gain: 1, material: animated(foliage(paintIt), name, (shader) => {
     shader.vertexShader = `uniform float time;\n${shader.vertexShader}`;
     swap(shader, 'vertexShader', 'begin_vertex', `#include <begin_vertex>
       float gust = sin(time * 1.5 + position.x * 0.32 + position.z * 0.45) + 0.4 * sin(time * 3.7 + position.x * 1.7);
-      transformed.x += gust * ${reach} * uv.y;`);
+      transformed.x += gust * ${reach} * fract(uv.y * 2.0);`);
   }) };
 }
 
@@ -68,11 +85,12 @@ addSurface('shirakawaMeadow', { ...plain({ map: meadow, bumpMap: meadow, bumpSca
 addSurface('shirakawaThatch', { ...plain({ map: thatch, bumpMap: thatch, bumpScale: 4, roughness: 1 }), metres: 2.4 });
 addSurface('shirakawaPaddy', water('shirakawaPaddy', '#4a6a52', {}));
 addSurface('shirakawaStream', water('shirakawaStream', '#2c8a86', { flow: 2.6, stretch: 3.5, foam: 0.75 }));
-addSurface('shirakawaBlades', swaying(paintGrass, 'shirakawaBlades', 0.05));
-addSurface('shirakawaRice', swaying(draw.paintRice, 'shirakawaRice', 0.06));
-addSurface('shirakawaWildflowers', swaying(draw.paintWildflowers, 'shirakawaWildflowers', 0.05));
+addSurface('shirakawaTurf', swaying(leafy.paintTurf, 'shirakawaTurf', 0.05));
+addSurface('shirakawaRice', swaying(leafy.paintPaddyRice, 'shirakawaRice', 0.06));
+addSurface('shirakawaBlooms', swaying(leafy.paintBlooms, 'shirakawaBlooms', 0.05));
+addSurface('shirakawaFoliage', { material: foliage(leafy.paintFoliage), gain: 1 });
 addSurface('shirakawaFern', { material: leafMaterial(draw.paintFern), gain: 1 });
-addSurface('shirakawaCedar', { material: leafMaterial(draw.paintCedar), gain: 1 });
+addSurface('shirakawaBough', { material: foliage(leafy.paintBough, 512), gain: 1 });
 addSurface('shirakawaSunflower', { material: leafMaterial(draw.paintSunflower), gain: 1 });
 addSurface('shirakawaShoji', { material: lightbox(paint(256, 256, draw.paintShoji), 0.95) }, true);
 addSurface('shirakawaCabin', { material: lightbox(paint(256, 128, draw.paintCabin), 0.9) }, true);

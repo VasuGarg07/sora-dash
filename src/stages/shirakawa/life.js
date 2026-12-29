@@ -10,9 +10,10 @@ function triangles(list) {
 }
 const mirrored = (list) => [...list, ...list.map(([x, y, z]) => [-x, y, z])];
 
+const fan = (root, rim) => rim.slice(1).flatMap((point, i) => [root, rim[i], point]);
 const butterfly = triangles(mirrored([
-  [0, 0, -0.03], [0.17, 0.07, -0.15], [0.19, 0.08, 0], [0, 0, -0.03], [0.19, 0.08, 0], [0, 0, 0.04],
-  [0, 0, 0], [0.13, 0.05, 0.03], [0.09, 0.04, 0.15],
+  ...fan([0, 0, 0], [[0.03, 0.01, -0.09], [0.1, 0.04, -0.15], [0.155, 0.06, -0.15], [0.17, 0.07, -0.11], [0.15, 0.06, -0.05], [0.1, 0.04, 0]]),
+  ...fan([0, 0, 0], [[0.1, 0.04, 0], [0.13, 0.05, 0.04], [0.12, 0.05, 0.09], [0.08, 0.03, 0.12], [0.03, 0.01, 0.09]]),
 ]));
 const dragonfly = triangles([...mirrored([
   [0, 0, -0.06], [0.3, 0.03, -0.12], [0.3, 0.03, -0.06], [0, 0, -0.02], [0.28, 0.03, 0.02], [0.27, 0.03, 0.08],
@@ -70,7 +71,7 @@ export const life = (mist) => (place) => {
       carry(one, move);
       body.position.set(one.x + Math.sin(t * 0.9) * 0.9, one.y + Math.sin(t * 2.3) * 0.35, one.z + Math.cos(t * 0.7) * 0.9);
       body.rotation.set(0.35, Math.sin(t * 0.6) * 2.5, 0);
-      body.scale.set(1.5 * out, out * Math.sin(t * 17) * 4, 1.5 * out);
+      body.scale.set(out * (0.55 + 0.45 * Math.abs(Math.cos(t * 13))), out * Math.sin(t * 13) * 3, out);
     });
     show(dragonflies, out, (one, t) => {
       carry(one, move);
@@ -78,7 +79,7 @@ export const life = (mist) => (place) => {
       const spot = (n) => Math.sin(n * 12.9) * 1.7, across = THREE.MathUtils.lerp(spot(leg), spot(leg + 1), glide);
       body.position.set(one.x + across, one.y + Math.sin(t * 3) * 0.06 + across * 0.12, one.z + THREE.MathUtils.lerp(spot(leg + 5), spot(leg + 6), glide) * 1.4);
       body.rotation.set(0, Math.atan2(spot(leg) - spot(leg + 1), (spot(leg + 5) - spot(leg + 6)) * 1.4), 0);
-      body.scale.set(1.4 * out, 1.4 * out * (1 + Math.sin(t * 90) * 1.5), 1.4 * out);
+      body.scale.set(0.8 * out, 0.8 * out * (1 + Math.sin(t * 90) * 1.5), 0.8 * out);
     });
     show(egrets, out, ({ row }, t) => {
       const flight = (time * 0.035 + 0.35) % 1.3;
