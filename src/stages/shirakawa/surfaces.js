@@ -1,0 +1,100 @@
+import * as THREE from 'three';
+import { addSurface, plain, leafMaterial, lightbox } from '../../art/surfaces.js';
+import { paint } from '../../art/canvas.js';
+import { paintGrass } from '../../art/interiors.js';
+import { light } from '../../world/clock.js';
+import * as draw from './textures.js';
+
+const live = { time: { value: 0 }, night: { value: 0 }, skyHigh: { value: light.skyTop }, skyLow: { value: light.skyLow } };
+
+function animated(material, name, patch) {
+  const before = material.onBeforeCompile;
+  material.onBeforeCompile = (shader) => {
+    before.call(material, shader);
+    Object.assign(shader.uniforms, live);
+    patch(shader);
+  };
+  material.customProgramCacheKey = () => name;
+  material.onBeforeRender = () => {
+    live.time.value = performance.now() / 1000 % 3600;
+    live.night.value = light.stars;
+  };
+  return material;
+}
+
+const swap = (shader, stage, chunk, code) => (shader[stage] = shader[stage].replace(`#include <${chunk}>`, code));
+
+function swaying(paintIt, name, reach) {
+  return { gain: 1, material: animated(leafMaterial(paintIt), name, (shader) => {
+    shader.vertexShader = `uniform float time;\n${shader.vertexShader}`;
+    swap(shader, 'vertexShader', 'begin_vertex', `#include <begin_vertex>
+      float gust = sin(time * 1.5 + position.x * 0.32 + position.z * 0.45) + 0.4 * sin(time * 3.7 + position.x * 1.7);
+      transformed.x += gust * ${reach} * uv.y;`);
+  }) };
+}
+
+function water(name, color, { flow = 0, stretch = 1, foam = 0 }) {
+  return { gain: 1, material: animated(new THREE.MeshStandardMaterial({ vertexColors: true, color, roughness: 0.25, envMapIntensity: 0.4 }), name, (shader) => {
+    shader.vertexShader = `varying vec3 spot;\n${shader.vertexShader}`;
+    swap(shader, 'vertexShader', 'begin_vertex', '#include <begin_vertex>\nspot = position;');
+    shader.fragmentShader = `
+      uniform float time;
+      uniform vec3 skyHigh, skyLow;
+      varying vec3 spot;
+      float dots(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float ripple(vec2 p) {
+        vec2 i = floor(p), f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(dots(i), dots(i + vec2(1, 0)), f.x), mix(dots(i + vec2(0, 1)), dots(i + 1.0), f.x), f.y);
+      }
+      ${shader.fragmentShader}`;
+    swap(shader, 'fragmentShader', 'opaque_fragment', `
+      vec2 p = vec2(spot.x * 2.2, spot.z * ${(2.2 / stretch).toFixed(2)} - time * ${flow.toFixed(2)}) + time * 0.12;
+      float h = ripple(p);
+      vec3 up = normalize(vec3(h - ripple(p + vec2(0.2, 0.0)), ${foam ? '1.6' : '5.0'}, h - ripple(p + vec2(0.0, 0.2))));
+      vec3 eye = inverseTransformDirection(normalize(vViewPosition), viewMatrix);
+      vec3 mirror = reflect(-eye, up);
+      float graze = 0.22 + 0.7 * pow(1.0 - max(0.0, dot(eye, up)), 2.5);
+      outgoingLight = mix(outgoingLight, mix(skyLow, skyHigh, clamp(mirror.y * 1.5, 0.0, 1.0)) * 0.9, graze);
+      outgoingLight += (skyLow * 0.7 + 0.1) * ${foam.toFixed(2)} * smoothstep(0.66, 0.78, ripple(p * vec2(1.7, 1.0) + 9.0));
+      #include <opaque_fragment>`);
+  }) };
+}
+
+function repeating(size, paintIt) {
+  const texture = paint(size, size, paintIt);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  return texture;
+}
+
+const meadow = repeating(1024, draw.paintMeadow), thatch = repeating(512, draw.paintThatch);
+addSurface('shirakawaMeadow', { ...plain({ map: meadow, bumpMap: meadow, bumpScale: 2, roughness: 1 }), metres: 6 });
+addSurface('shirakawaThatch', { ...plain({ map: thatch, bumpMap: thatch, bumpScale: 4, roughness: 1 }), metres: 2.4 });
+addSurface('shirakawaPaddy', water('shirakawaPaddy', '#4a6a52', {}));
+addSurface('shirakawaStream', water('shirakawaStream', '#2c8a86', { flow: 2.6, stretch: 3.5, foam: 0.75 }));
+addSurface('shirakawaBlades', swaying(paintGrass, 'shirakawaBlades', 0.05));
+addSurface('shirakawaRice', swaying(draw.paintRice, 'shirakawaRice', 0.06));
+addSurface('shirakawaWildflowers', swaying(draw.paintWildflowers, 'shirakawaWildflowers', 0.05));
+addSurface('shirakawaFern', { material: leafMaterial(draw.paintFern), gain: 1 });
+addSurface('shirakawaCedar', { material: leafMaterial(draw.paintCedar), gain: 1 });
+addSurface('shirakawaSunflower', { material: leafMaterial(draw.paintSunflower), gain: 1 });
+addSurface('shirakawaShoji', { material: lightbox(paint(256, 256, draw.paintShoji), 0.95) }, true);
+addSurface('shirakawaCabin', { material: lightbox(paint(256, 128, draw.paintCabin), 0.9) }, true);
+
+addSurface('shirakawaWheel', { gain: 1, material: animated(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }), 'shirakawaWheel', (shader) => {
+  shader.vertexShader = `uniform float time;\n${shader.vertexShader}`;
+  swap(shader, 'vertexShader', 'beginnormal_vertex', `#include <beginnormal_vertex>
+    float turn = time * 0.6;
+    mat2 spin = mat2(cos(turn), sin(turn), -sin(turn), cos(turn));
+    objectNormal.xy = spin * objectNormal.xy;`);
+  swap(shader, 'vertexShader', 'begin_vertex', '#include <begin_vertex>\ntransformed.xy += spin * uv - uv;');
+}) });
+
+addSurface('shirakawaFirefly', { gain: 1, unlit: true, material: animated(new THREE.MeshBasicMaterial({
+  vertexColors: true, map: paint(64, 64, draw.paintSpark), transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending,
+}), 'shirakawaFirefly', (shader) => {
+  shader.vertexShader = `uniform float time, night;\n${shader.vertexShader}`;
+  swap(shader, 'vertexShader', 'color_vertex', `#include <color_vertex>
+    vColor.rgb *= night * night * 1.6 * smoothstep(-0.5, 0.9, sin(time * 1.4 + normal.x * 40.0));`);
+  swap(shader, 'vertexShader', 'begin_vertex', '#include <begin_vertex>\ntransformed += sin(time * (0.5 + abs(normal.zxy)) + normal.xyz * 30.0) * vec3(0.7, 0.35, 0.7);');
+}) });
