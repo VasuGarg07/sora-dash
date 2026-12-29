@@ -5,7 +5,7 @@ import { rand, pick } from '../../art/random.js';
 import { land, ribbon, hillFrom, bend } from './land.js';
 import { grassy, wildflowers, ferns, tree, cedar, woods, hydrangea, sunflowers, fireflies, standing, bush, turf, overhang } from './plants.js';
 import { rock } from './road.js';
-import { gateway } from './festive.js';
+import { gateway, fieldLantern } from './festive.js';
 import { thatched, storehouse, watermill, carpStreamers, hut } from './houses.js';
 import { scarecrow, egret, torii, smallShrine, stoneLantern, jizo, redBridge, woodenRail, dryingRack, vegetables, farmStall, woodPile } from './props.js';
 import { platform, railway, train, railCrossing } from './station.js';
@@ -52,7 +52,8 @@ function terraces(g, side, variant) {
   egret(g, side * rand(9, 12), 0, rand(-10, 10));
   if (variant === 2) overhang(g, side, 5);
   if (variant === 1) overhang(g, side, -8);
-  fireflies(g, side, [6, 14], 16);
+  for (const z of [-9, -1, 8]) fieldLantern(g, side, z);
+  fireflies(g, side, [5.4, 15], 44);
 }
 
 function village(g, side, variant) {

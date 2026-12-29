@@ -20,7 +20,7 @@ export function lanternString(g, z) {
     spots.push([-5.5 + 11 * t, y, z + 0.2]);
   }
   glowAt(g, spots);
-  lampGlow(g, 9, 5, 0, 0.03, z, 0.16, true);
+  lampGlow(g, 10, 8, 0, 0.03, z, 0.3, true);
 }
 
 export function gateway(parent, z) {
@@ -63,4 +63,13 @@ export function eaveGarland(face, width, y, z) {
     else if (i % 2) for (let k = 0; k < 7; k++) add(face, corn, on('plastic', pick(['#f0b428', '#e8a01c', '#f8cc48'])), x + (k % 2 ? 0.07 : -0.07), y - 0.18 - Math.floor(k / 2) * 0.17, z + 0.02).rotation.z = k % 2 ? 0.25 : -0.25;
   }
   glowAt(face, spots, 1);
+}
+
+export function fieldLantern(g, side, z) {
+  const x = side * 6.35;
+  cyl(g, 0.045, 0.06, 1.25, timber(), x, 0.62, z, 8);
+  box(g, 0.42, 0.06, 0.06, timber(), x + side * 0.16, 1.24, z);
+  lantern(g, x + side * 0.32, 0.92, z, 0.17);
+  glowAt(g, [[x + side * 0.32, 0.92, z + 0.25]], 1.1);
+  lampGlow(g, 3.4, 4.6, x + side * 1.3, 0.04, z + 0.6, 0.42, true);
 }

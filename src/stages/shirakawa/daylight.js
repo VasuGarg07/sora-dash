@@ -10,8 +10,8 @@ export const sky = {
     sun: '#ffb04e', skyLight: '#b4c4d8', groundLight: '#6c5a2c', sunPower: 3.9, ambientPower: 0.42, skyPower: 0.3, stars: 0.04, sunHeight: 34, lamps: 0.5, indoors: 0.95,
   },
   night: {
-    skyTop: '#031026', skyMid: '#082c4c', skyLow: '#125468', horizon: '#2a7c80', fog: '#0e3a48', tint: '#2c6070', cloudLit: '#5c9cb4', cloudShade: '#123048', cloudRim: '#84ccd4',
-    sun: '#8cc8ff', skyLight: '#4c94c4', groundLight: '#14403c', sunPower: 0.9, ambientPower: 0.72, skyPower: 0.16,
+    skyTop: '#031026', skyMid: '#082c4c', skyLow: '#125468', horizon: '#2f8a8c', fog: '#164c5a', tint: '#3c7c8a', cloudLit: '#5c9cb4', cloudShade: '#123048', cloudRim: '#84ccd4',
+    sun: '#8cc8ff', skyLight: '#5ca4d0', groundLight: '#1c4c48', sunPower: 1.45, ambientPower: 0.98, skyPower: 0.21,
   },
   morning: {
     skyTop: '#3c80c8', skyMid: '#94c8e0', skyLow: '#ffe2b0', horizon: '#fff2d0', fog: '#c8d4b8', tint: '#dce4d0', cloudLit: '#fff0dc', cloudShade: '#94a8bc', cloudRim: '#ffdc9c',
@@ -27,7 +27,7 @@ export function lowerSun(scene, light) {
   sun.position.set(lerp(-14, -27, low), lerp(28, 13.5, low), lerp(-26, -36, low));
   queueMicrotask(() => sun.position.copy(usual));
   live.sunWay.value.set(-4.4, Math.max(light.sunHeight, light.moonHeight) - 5, -200).normalize();
-  live.sunGlow.value.copy(light.sun).multiplyScalar(light.sunPower * (light.sunHeight > 0 ? lerp(0.12, 0.3, low) : 0.1));
+  live.sunGlow.value.copy(light.sun).multiplyScalar(light.sunPower * (light.sunHeight > 0 ? lerp(0.12, 0.3, low) : 0.2));
   live.lamps.value = light.lamps;
   live.pollen.value = low * smoothstep(light.sunPower, 1.4, 2.6);
 }

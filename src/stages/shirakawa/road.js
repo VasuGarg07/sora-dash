@@ -55,10 +55,15 @@ const paintRoad = () => paint(WIDE * PX, CHUNK * PX, (c, w, h) => {
 let painted;
 
 function channel(g, side) {
-  const x = side * 4.72;
-  pane(g, 0.62, CHUNK, on('shirakawaStream'), x, 0, 0).rotation.x = -Math.PI / 2;
-  for (const s of [-1, 1]) for (let z = -12; z < 11.9; z += 0.8)
-    soft(g, 0.24, 0.26, 0.76, on('concrete', pick(stone)), x + s * 0.4, 0.05 + rand(0, 0.03), z + 0.4, 0.06);
+  const x = side * 4.72, hanging = [];
+  pane(g, 1.2, CHUNK, on('shirakawaStream'), x, 0, 0).rotation.x = -Math.PI / 2;
+  for (const s of [-1, 1]) for (let z = -11.9; z < 11.9; z += rand(0.34, 0.56)) {
+    const size = rand(0.14, 0.25), at = x + s * rand(0.45, 0.55);
+    rock(g, at, rand(-0.02, 0.06), z, size, chance(0.55));
+    for (let i = 0; i < 3; i++) hanging.push(standing(at + s * rand(-0.12, 0.1), rand(0.06, 0.14), z + rand(-0.25, 0.25), rand(0.1, 0.2), turf()));
+  }
+  for (let i = 0; i < 6; i++) rock(g, x + rand(-0.22, 0.22), -0.02, rand(-11.6, 11.6), rand(0.07, 0.15), chance(0.4));
+  leafCards(g, 'shirakawaTurf', hanging);
 }
 
 function verge(g) {
@@ -78,7 +83,7 @@ function ground(g) {
   tracks.rotation.x = -Math.PI / 2;
   Object.assign(tracks.material, { roughness: 1, envMapIntensity: 0.35 });
   for (const side of [-1, 1]) {
-    for (const [wide, d] of [[0.66, 4.05], [1.1, 5.55]]) pane(g, wide, CHUNK, on('shirakawaMeadow', '#8ca860'), side * d, 0.06, 0).rotation.x = -Math.PI / 2;
+    for (const [wide, d] of [[0.5, 3.97], [1.1, 5.78]]) pane(g, wide, CHUNK, on('shirakawaMeadow', '#8ca860'), side * d, 0.06, 0).rotation.x = -Math.PI / 2;
     channel(g, side);
   }
   verge(g);

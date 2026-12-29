@@ -112,9 +112,9 @@ export function watermill(g, side) {
   flume.rotation.z = side * 0.05;
   box(flume, 7.8, 0.08, 0.9, mid, 0, 0, 0);
   for (const s of [-1, 1]) box(flume, 7.8, 0.36, 0.08, mid, 0, 0.16, s * 0.45);
-  box(flume, 7.8, 0.02, 0.84, on('shirakawaStream'), 0, 0.2, 0);
+  box(flume, 7.8, 0.02, 0.84, on('shirakawaFalls'), 0, 0.2, 0);
   for (const dx of [0.6, 3.4]) for (const s of [-1, 1]) box(g, 0.16, 4.5, 0.16, dark, x + side * (dx + 2.4), 2.2, front + s * 0.5);
-  pane(g, 0.8, 1.1, on('shirakawaStream', '#e8ffff'), x - side * 0.35, 3.95, front + 0.42);
+  pane(g, 0.8, 1.1, on('shirakawaFalls', '#e8ffff'), x - side * 0.35, 3.95, front + 0.42);
   const pool = pane(g, 8.6, 2.3, on('shirakawaStream'), side * 10.1, 0.09, front);
   pool.rotation.x = -Math.PI / 2;
   for (let i = 0; i < 17; i++) for (const s of [-1, 1]) rock(g, side * (6 + i * 0.52), 0.08, front + s * rand(1.15, 1.4), rand(0.22, 0.42));

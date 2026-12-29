@@ -4,6 +4,7 @@ import { paint } from '../../art/canvas.js';
 import { light } from '../../world/clock.js';
 import * as draw from './textures.js';
 import * as leafy from './leafTextures.js';
+import { brookVertex, brookBed, brookSurface, brookHelpers } from './brook.js';
 
 export const live = { time: { value: 0 }, night: { value: 0 }, day: { value: 1 }, lamps: { value: 0 }, pollen: { value: 0 }, sunWay: { value: new THREE.Vector3(0, 0, -1) }, sunGlow: { value: new THREE.Color() }, cloudLit: { value: light.cloudLit }, hills: { value: light.tint }, skyHigh: { value: light.skyTop }, skyLow: { value: light.skyLow } };
 
@@ -96,7 +97,7 @@ const meadow = repeating(1024, draw.paintMeadow), thatch = repeating(512, draw.p
 addSurface('shirakawaMeadow', { ...plain({ map: meadow, bumpMap: meadow, bumpScale: 2, roughness: 1 }), metres: 6 });
 addSurface('shirakawaThatch', { ...plain({ map: thatch, bumpMap: thatch, bumpScale: 4, roughness: 1 }), metres: 2.4 });
 addSurface('shirakawaPaddy', water('shirakawaPaddy', '#2c4030', {}));
-addSurface('shirakawaStream', water('shirakawaStream', '#2c8a86', { flow: 2.6, stretch: 3.5, foam: 0.75 }));
+addSurface('shirakawaFalls', water('shirakawaFalls', '#2c8a86', { flow: 2.6, stretch: 3.5, foam: 0.75 }));
 addSurface('shirakawaTurf', swaying(leafy.paintTurf, 'shirakawaTurf', 0.05));
 addSurface('shirakawaRice', swaying(leafy.paintPaddyRice, 'shirakawaRice', 0.06));
 addSurface('shirakawaBlooms', swaying(leafy.paintBlooms, 'shirakawaBlooms', 0.05));
@@ -121,7 +122,7 @@ addSurface('shirakawaFirefly', { gain: 1, unlit: true, material: animated(new TH
 }), 'shirakawaFirefly', (shader) => {
   shader.vertexShader = `uniform float time, night;\n${shader.vertexShader}`;
   swap(shader, 'vertexShader', 'color_vertex', `#include <color_vertex>
-    vColor.rgb *= night * night * 1.6 * smoothstep(-0.5, 0.9, sin(time * 1.4 + normal.x * 40.0));`);
+    vColor.rgb *= night * night * 2.6 * smoothstep(-0.5, 0.9, sin(time * 1.4 + normal.x * 40.0));`);
   swap(shader, 'vertexShader', 'begin_vertex', '#include <begin_vertex>\ntransformed += sin(time * (0.5 + abs(normal.zxy)) + normal.xyz * 30.0) * vec3(0.7, 0.35, 0.7);');
 }) });
 
@@ -160,3 +161,11 @@ addSurface('shirakawaPollen', { gain: 1, unlit: true, material: animated(new THR
 const earth = surfaces.asphalt.material.clone();
 Object.assign(earth, { roughness: 1, roughnessMap: null, metalness: 0, metalnessMap: null, envMapIntensity: 0.35 });
 addSurface('shirakawaEarth', { ...surfaces.asphalt, material: earth });
+
+addSurface('shirakawaStream', { gain: 1, material: animated(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, envMapIntensity: 0.25 }), 'shirakawaStream', (shader) => {
+  shader.vertexShader = `varying vec3 spot;\n${shader.vertexShader}`;
+  swap(shader, 'vertexShader', 'begin_vertex', brookVertex);
+  shader.fragmentShader = brookHelpers + shader.fragmentShader;
+  swap(shader, 'fragmentShader', 'color_fragment', brookBed);
+  swap(shader, 'fragmentShader', 'opaque_fragment', brookSurface);
+}) });
