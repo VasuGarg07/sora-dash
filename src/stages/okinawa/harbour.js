@@ -43,7 +43,7 @@ export function fishingBoat(p, x, z) {
     wire(boat, a, b, 0.1, white, 0.012);
     for (let i = 1; i < 9; i++) {
       const t = i / 9, at = a.map((v, k) => v + (b[k] - v) * t);
-      const flag = box(boat, 0.02, 0.42, 0.34, on('fabric', flagColors[i % 5]), at[0], at[1] - 0.28 - 0.2 * t * (1 - t), at[2]);
+      const flag = box(boat, 0.02, 0.42, 0.34, on('okinawaCloth', flagColors[i % 5]), at[0], at[1] - 0.28 - 0.2 * t * (1 - t), at[2]);
       flag.rotation.y = rand(-0.4, 0.4);
     }
   }

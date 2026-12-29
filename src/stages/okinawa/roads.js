@@ -85,7 +85,7 @@ function floatGarland(p) {
     wire(p, [-4.7, 6.3, z], [4.7, 6.3, z], 0.55, '#e8dcc0', 0.018);
     for (let i = 1; i < 18; i++) {
       const t = i / 18, y = 6.3 - 2.2 * t * (1 - t);
-      box(p, 0.34, 0.36, 0.015, on('fabric', colors[i % 5]), -4.7 + 9.4 * t, y - 0.22, z).rotation.z = rand(-0.12, 0.12);
+      box(p, 0.34, 0.36, 0.015, on('okinawaCloth', colors[i % 5]), -4.7 + 9.4 * t, y - 0.22, z).rotation.z = rand(-0.12, 0.12);
     }
   }
 }

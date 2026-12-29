@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { paint } from '../../art/canvas.js';
 import { addSurface, on, plain, leafMaterial } from '../../art/surfaces.js';
+import { paintFrond } from '../../art/interiors.js';
+import { windy } from './wind.js';
 import { rand, pick } from '../../art/random.js';
 
 function repeating(width, height, draw) {
@@ -125,7 +127,9 @@ addSurface('okinawaTile', plain({ map: repeating(64, 768, paintTiles), roughness
 addSurface('okinawaSand', { ...plain({ map: sand, bumpMap: sand, bumpScale: 1.5, roughness: 0.95 }), metres: 6 });
 addSurface('okinawaWood', { ...plain({ map: repeating(256, 512, paintWood), roughness: 0.8 }), metres: 1.2 });
 addSurface('okinawaLimewash', { ...plain({ map: repeating(512, 512, paintLimewash), roughness: 0.85 }), metres: 3 });
-addSurface('okinawaBracts', { material: leafMaterial(paintBracts) });
+addSurface('okinawaBracts', windy({ material: leafMaterial(paintBracts) }, 0.09));
+addSurface('okinawaFrond', windy({ material: leafMaterial(paintFrond) }, 0.13));
+addSurface('okinawaCloth', windy(plain({ roughness: 1, side: THREE.DoubleSide }), 0.08));
 addSurface('okinawaHibiscus', { material: leafMaterial(paintHibiscus) });
 addSurface('okinawaBroadLeaf', { material: leafMaterial(paintBroadLeaf) });
 

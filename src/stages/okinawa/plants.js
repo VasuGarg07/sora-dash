@@ -56,7 +56,7 @@ export function coconutPalm(p, x, y, z) {
   palm(tree, x, y, z);
   tree.traverse(({ userData: { finish } }) => {
     if (finish?.surface === 'bark') Object.assign(finish, { color: '#d8b48c', strength: 2.6 });
-    if (finish?.surface === 'frond') finish.color = pick(['#3f9a30', '#58b43a', '#7ac84a', '#2f8636']);
+    if (finish?.surface === 'frond') Object.assign(finish, { surface: 'okinawaFrond', color: pick(['#3f9a30', '#58b43a', '#7ac84a', '#2f8636']) });
   });
 }
 
