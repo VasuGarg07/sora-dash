@@ -136,7 +136,7 @@ function harbour(g, side) {
 }
 
 export default [
-  { name: 'beach road', wet: 0.65, buildSide: (g, side) => (side < 0 ? guestHouses : beach)(g, side) },
-  { name: 'village lane', wet: 0.6, buildSide: villageLane },
-  { name: 'harbour', wet: 0.85, buildSide: (g, side) => (side < 0 ? shopStrip : harbour)(g, side) },
+  { name: 'beach road', buildSide: (g, side) => (side < 0 ? guestHouses : beach)(g, side) },
+  { name: 'village lane', buildSide: villageLane },
+  { name: 'harbour', buildSide: (g, side) => (side < 0 ? shopStrip : harbour)(g, side) },
 ];
