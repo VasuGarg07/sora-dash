@@ -124,7 +124,7 @@ function rickshaw(g) {
 }
 
 function van(g) {
-  const green = on('carPaint', '#1f6a50'), cream = on('carPaint', '#f8e6c0'), glass = on('glass', '#4a5a64');
+  const green = on('carPaint', '#1f6a50'), cream = on('plastic', '#d8c096'), glass = on('glass', '#4a5a64');
   sideProfile(g, outlineShape([[1.75, 0.42], [1.86, 0.7], [1.8, 1.15], [-1.75, 1.15], [-1.78, 0.42]]), 1.8, green, 0.09);
   sideProfile(g, outlineShape([[1.76, 1.14], [1.58, 1.72], [1.34, 2.18], [1.1, 2.3], [-1.6, 2.3], [-1.74, 2.12], [-1.76, 1.14]]), 1.74, cream, 0.09);
   const slope = -0.42;

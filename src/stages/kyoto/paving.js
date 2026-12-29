@@ -1,6 +1,7 @@
 import { pane, box, soft, cyl, group, lathe, wire } from '../../art/shapes.js';
 import { on, glow } from '../../art/surfaces.js';
 import { CHUNK, ROAD_HALF } from '../../config.js';
+import { rand } from '../../art/random.js';
 import { litter } from './trees.js';
 import { granite, wood, ink, paperLamp, lampRow, pool } from './crafts.js';
 
@@ -28,16 +29,17 @@ function lampPost(g, side, z) {
   box(post, 1.1, 0.09, 0.09, wood('#5c3626'), -side * 0.35, 3.8, 0);
   box(post, 1.3, 0.05, 0.4, ink, -side * 0.35, 4.08, 0);
   paperLamp(post, -side * 0.6, 3.2, 0, 0.27);
-  pool(g, 4.6, 6, side * 3.6, z, 0.5);
+  pool(g, 4.6, 6, side * 3.4, z, 0.62);
 }
 
 export const lane = (style) => (g) => {
-  flatPane(g, ROAD_HALF * 2, CHUNK, on('kyotoPaving', '#a0938f'), 0, 0, 0);
+  flatPane(g, ROAD_HALF * 2, CHUNK, on('kyotoPaving', '#bcaa9c'), 0, 0, 0);
   for (const x of [-1.2, 1.2]) flatPane(g, 0.16, CHUNK, on('kyotoCobble', '#40383c'), x, 0.005, 0);
   for (const side of [-1, 1]) {
     flatPane(g, 0.5, CHUNK, on('kyotoCobble', '#4c4448'), side * (ROAD_HALF - 0.25), 0.005, 0);
     lampPost(g, side, side * 6);
-    litter(g, side * 3.2, 0.007, 0, 1.4, CHUNK, 34);
+    litter(g, side * 3.5, 0.007, 0, 0.9, CHUNK, 60);
+    for (const z of [rand(-10, -4), rand(1, 9)]) litter(g, side * 3.4, 0.008, z, 1.3, 2.6, 26);
   }
   litter(g, 0, 0.007, 0, 5.4, CHUNK, 22);
   if (style === 'band') for (const z of [-3.4, 3.4]) flatPane(g, ROAD_HALF * 2, 0.7, on('kyotoCobble', '#5c5054'), 0, 0.007, z);

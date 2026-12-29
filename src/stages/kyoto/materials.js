@@ -11,13 +11,13 @@ const tiled = (texture) => {
 const covered = (name, draw, metres, options, size = 512) =>
   addSurface(name, { ...plain({ map: tiled(paint(size, size, draw)), roughness: 0.8, ...options }), metres });
 
-function stone(name, rows, columns, metres, tones, options, gap) {
-  const { color, bump } = paints.stoneTextures(rows, columns, tones, gap);
+function stone(name, rows, columns, metres, tones, options, gap, moss) {
+  const { color, bump } = paints.stoneTextures(rows, columns, tones, gap, moss);
   covered(name, color, metres, { bumpMap: tiled(paint(1024, 1024, bump)), ...options }, 1024);
 }
 
-stone('kyotoPaving', 6, 4, 4.8, ['#aaa4a4', '#989296', '#b6aea8', '#a29a98', '#8e8a92', '#aea49a'], { roughness: 0.5, bumpScale: 3 });
-stone('kyotoCobble', 10, 8, 2.6, ['#8a8488', '#76727a', '#989090', '#6c6870'], { roughness: 0.6, bumpScale: 4 }, 11);
+stone('kyotoPaving', 6, 4, 4.8, ['#aaa4a4', '#989296', '#b6aea8', '#a29a98', '#8e8a92', '#aea49a'], { roughness: 0.78, bumpScale: 6 }, 7, 5200);
+stone('kyotoCobble', 10, 8, 2.6, ['#8a8488', '#76727a', '#989090', '#6c6870'], { roughness: 0.8, bumpScale: 6 }, 11, 5200);
 stone('kyotoRubble', 4, 3, 2.4, ['#8e8880', '#a49c90', '#7a766f', '#989486'], { bumpScale: 6 }, 9);
 covered('kyotoGravel', (c, w, h) => paints.speckle(c, w, h, '#b8b0a4', ['#e6e0d6', '#cfc7ba', '#9a9288', '#f4f0e8', '#857e78'], 9000, 1.5, 4), 1.6, { roughness: 0.95 });
 covered('kyotoMoss', (c, w, h) => paints.speckle(c, w, h, '#5e7a2c', ['#7c9a36', '#4a6826', '#94ae44', '#3c5822', '#a8b850'], 9000, 1.5, 5), 2, { roughness: 1 });

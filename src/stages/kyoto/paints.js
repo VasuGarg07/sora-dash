@@ -22,7 +22,7 @@ function eachSlab(w, h, rows, columns, draw) {
       wrapped(w, h, (dx) => draw(column * slab + (row % 2) * slab / 2 + dx, row * rowHeight, slab, rowHeight, row * columns + column));
 }
 
-export function stoneTextures(rows, columns, tones, gap = 5) {
+export function stoneTextures(rows, columns, tones, gap = 5, moss = 0) {
   const slabs = Array.from({ length: rows * columns }, () => pick(tones));
   const color = (c, w, h) => {
     c.fillStyle = '#4a4648';
@@ -32,7 +32,36 @@ export function stoneTextures(rows, columns, tones, gap = 5) {
       c.beginPath();
       c.roundRect(x + gap / 2, y + gap / 2, sw - gap, sh - gap, 9);
       c.fill();
+      for (const [inset, tone] of [[2, 'rgba(255,240,214,.3)'], [6, 'rgba(255,240,214,.12)'], [13, 'rgba(30,20,26,.1)']]) {
+        c.strokeStyle = tone;
+        c.lineWidth = 5;
+        c.beginPath();
+        c.roundRect(x + gap / 2 + inset, y + gap / 2 + inset, sw - gap - inset * 2, sh - gap - inset * 2, 9);
+        c.stroke();
+      }
     });
+    for (let i = 0; i < 60; i++) {
+      const x = rand(0, w), y = rand(0, h), r = rand(30, 110);
+      wrapped(w, h, (dx, dy) => {
+        const stain = c.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r);
+        stain.addColorStop(0, i % 2 ? 'rgba(255,226,186,.16)' : 'rgba(36,24,34,.2)');
+        stain.addColorStop(1, 'rgba(120,90,80,0)');
+        c.fillStyle = stain;
+        c.fillRect(x + dx - r, y + dy - r, r * 2, r * 2);
+      });
+    }
+    for (let i = 0; i < moss; i++) {
+      const row = Math.floor(rand(0, rows)), along = Math.random() < 0.65;
+      const x = along ? rand(0, w) : (Math.floor(rand(0, columns)) + (row % 2) / 2) * w / columns;
+      const y = along ? row * h / rows : (row + Math.random()) * h / rows;
+      if (Math.sin(x * 0.021 + row * 2.3) + Math.sin(y * 0.017 + row) < 0.1) continue;
+      c.fillStyle = pick(['#5c7428', '#44601f', '#7c9038', '#38501e']);
+      wrapped(w, h, (dx, dy) => {
+        c.beginPath();
+        c.arc(x + dx + rand(-5, 5), y + dy + rand(-5, 5), rand(1.5, 5), 0, 7);
+        c.fill();
+      });
+    }
     for (let i = 0; i < 26000; i++) {
       c.fillStyle = pick(['rgba(255,250,240,.13)', 'rgba(30,26,40,.13)', 'rgba(120,96,80,.12)']);
       c.fillRect(rand(0, w), rand(0, h), rand(1, 4), rand(1, 4));

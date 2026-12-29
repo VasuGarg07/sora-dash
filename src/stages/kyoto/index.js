@@ -29,10 +29,10 @@ export default {
   paintHorizon,
   roads: [lane('lamps'), lane(), lane('band')],
   districts: [
-    { name: 'TEA STREET', wet: 1.1, buildSide: teaStreet },
-    { name: 'SHRINE APPROACH', wet: 1.1, buildSide: shrineApproach },
-    { name: 'BAMBOO GROVE', wet: 1, buildSide: bambooGrove },
-    { name: 'TEMPLE GARDEN', wet: 1.1, buildSide: templeGarden },
+    { name: 'TEA STREET', buildSide: teaStreet },
+    { name: 'SHRINE APPROACH', buildSide: shrineApproach },
+    { name: 'BAMBOO GROVE', buildSide: bambooGrove },
+    { name: 'TEMPLE GARDEN', buildSide: templeGarden },
   ],
   obstacles,
 };
