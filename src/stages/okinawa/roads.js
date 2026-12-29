@@ -1,8 +1,9 @@
 import { paint } from '../../art/canvas.js';
-import { pane, box, soft, cyl, ball, decal, wire, lampGlow } from '../../art/shapes.js';
-import { on, glow } from '../../art/surfaces.js';
+import { pane, soft, cyl, ball, decal, lampGlow } from '../../art/shapes.js';
+import { glow } from '../../art/surfaces.js';
 import { pick, rand } from '../../art/random.js';
 import { faceFor } from '../../art/lettering.js';
+import { kerbStrings } from './canopy.js';
 import { utilityPole } from '../tokyo/buildings.js';
 import { bright, coral, timber } from './materials.js';
 import { CHUNK, ROAD_HALF, WALK_EDGE } from '../../config.js';
@@ -52,9 +53,9 @@ const paintMarkings = (crossing) => paint(ROAD_HALF * 2 * PX, CHUNK * PX, (c, w,
     c.restore();
   }
   c.globalCompositeOperation = 'destination-out';
-  for (let i = 0; i < 26000; i++) {
+  for (let i = 0; i < 42000; i++) {
     c.fillStyle = `rgba(0,0,0,${rand(0.1, 0.5)})`;
-    c.fillRect(rand(0, w), rand(0, h), rand(1, 3), rand(1, 5));
+    c.fillRect(rand(0, w), rand(0, h), rand(1, 4), rand(1, 6));
   }
   c.globalCompositeOperation = 'source-over';
   sandDrift(c, w, h);
@@ -67,9 +68,9 @@ function glassLamp(p, side, z) {
   cyl(p, 0.07, 0.1, 4.1, post, x, 2.1, z, 10);
   cyl(p, 0.2, 0.24, 0.3, coral(), x, 0.28, z, 10);
   soft(p, 1, 0.09, 0.09, post, x - side * 0.4, 3.95, z, 0.02);
-  const lx = x - side * 0.75, color = pick(['#ffc060', '#58e0e0', '#ff9a70']);
+  const lx = x - side * 0.75, color = pick(['#ff9c20', '#10bcc4', '#ff6430']);
   cyl(p, 0.012, 0.012, 0.35, '#3c2c20', lx, 3.78, z, 6);
-  ball(p, 0.2, glow(color, 1.15), lx, 3.45, z);
+  ball(p, 0.24, glow(color, 1.1), lx, 3.45, z);
   for (const turn of [0, 1.05, 2.1]) {
     const net = cyl(p, 0.207, 0.207, 0.022, '#5c4028', lx, 3.45, z, 18);
     net.rotation.set(Math.PI / 2, 0, turn);
@@ -78,28 +79,17 @@ function glassLamp(p, side, z) {
   lampGlow(p, 5.4, 6.4, x - side * 1.1, 0.024, z, 0.32, true);
 }
 
-function floatGarland(p) {
-  const colors = ['#18b4c8', '#ffb020', '#ff5a74', '#38c080', '#f8f4e8'];
-  for (const z of [-5, 4]) {
-    for (const s of [-1, 1]) cyl(p, 0.07, 0.09, 6.4, timber('#c08a54'), s * 4.7, 3.2, z, 9);
-    wire(p, [-4.7, 6.3, z], [4.7, 6.3, z], 0.55, '#e8dcc0', 0.018);
-    for (let i = 1; i < 18; i++) {
-      const t = i / 18, y = 6.3 - 2.2 * t * (1 - t);
-      box(p, 0.34, 0.36, 0.015, on('okinawaCloth', colors[i % 5]), -4.7 + 9.4 * t, y - 0.22, z).rotation.z = rand(-0.12, 0.12);
-    }
-  }
-}
-
-export const road = (crossing, festive) => (g) => {
+export const road = (crossing, overhead) => (g) => {
   markings ??= [paintMarkings(false), paintMarkings(true)];
-  pane(g, ROAD_HALF * 2 + 0.7, CHUNK, bright('asphalt', '#ffeed8', 3.4), 0, 0, 0).rotation.x = -Math.PI / 2;
+  pane(g, ROAD_HALF * 2 + 0.7, CHUNK, bright('okinawaPaving', '#f8dcc4', 1.3), 0, 0, 0).rotation.x = -Math.PI / 2;
   decal(g, markings[crossing ? 1 : 0], ROAD_HALF * 2, CHUNK, 0, 0.004, 0).rotation.x = -Math.PI / 2;
   const width = WALK_EDGE - ROAD_HALF;
   for (const side of [-1, 1]) {
-    pane(g, width, CHUNK, bright('pavers', '#ffe6bc', 2.6), side * (ROAD_HALF + width / 2), 0.15, 0).rotation.x = -Math.PI / 2;
+    pane(g, width, CHUNK, bright('okinawaPaving', '#fce4c8', 1.3), side * (ROAD_HALF + width / 2), 0.15, 0).rotation.x = -Math.PI / 2;
     for (let z = -11.4; z < 12; z += 1.2) soft(g, 0.28, 0.2, 1.17, coral(), side * (ROAD_HALF + 0.12), 0.08, z, 0.05);
     glassLamp(g, side, crossing ? 1 : 0);
   }
   utilityPole(g, -1);
-  if (festive) floatGarland(g);
+  kerbStrings(g);
+  overhead(g);
 };

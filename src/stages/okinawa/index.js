@@ -1,17 +1,24 @@
 import './materials.js';
 import { paintHorizon } from './sky.js';
+import { sky } from './light.js';
 import { road } from './roads.js';
 import { obstacles } from './obstacles.js';
+import { flowerArch, crossStrings, flags } from './canopy.js';
 import { life } from './life.js';
 import districts from './districts.js';
 
+const arches = (g) => {
+  flowerArch(g, -6);
+  flags(g, 4);
+};
 const mist = { density: 0, height: 2, start: 24, clear: 1 };
 
 export default {
   subtitle: 'OKINAWA SEA BREEZE',
-  sea: { shallow: '#00e8cc', deep: '#0074cc' },
+  startTime: 0.25,
+  sky,
   dust: '#f0dcb0',
-  mood: { fog: '#a8e4f0', fogAmount: 0.4, fogNear: 60, fogFar: 200, lens: 0.5, mist },
+  mood: { fogNear: 55, fogFar: 190, lens: 0.55, mist, grade: { contrast: 1.12, saturation: 1.14, tint: '#fff8ee' } },
   clouds: { low: 27, cover: 0.95 },
   life: life(mist),
   lettering: {
@@ -24,7 +31,7 @@ export default {
     { odds: 1, kind: 'rain', color: '#d8f4ff', count: 900, wet: 1, mood: { overcast: 0.7, sun: 0.5, ambient: 1.2, lamps: 0.5, fog: '#8cc8d4', fogFar: 150 } },
   ],
   paintHorizon,
-  roads: [road(false, false), road(false, true), road(true, false)],
+  roads: [road(false, arches), road(false, crossStrings), road(true, (g) => flowerArch(g, 6))],
   districts,
   obstacles,
 };

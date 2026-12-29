@@ -6,6 +6,8 @@ import { rand, pick } from '../../art/random.js';
 import { sabani } from './beach.js';
 import { timber } from './materials.js';
 import { blow } from './wind.js';
+import { pourSea } from './water.js';
+import { scatterSparks } from './sparks.js';
 
 const GULLS = 14, RANGE = 170;
 
@@ -35,16 +37,19 @@ export function life(mist) {
     gulls.frustumCulled = false;
     place.add(gulls);
     const flock = Array.from({ length: GULLS }, (_, i) => ({ x: rand(9, 24), y: rand(6, 12), z: -rand(18, 75), wide: rand(3, 8), phase: i * 1.7, pace: rand(0.35, 0.6) }));
+    const moving = [pourSea(place), scatterSparks(place)];
     const bird = new THREE.Object3D();
     let time = 0;
-    return ({ dt, move, light }) => {
+    return (now) => {
+      const { dt, move, light } = now;
+      moving.forEach((update) => update(now));
       time += dt;
       blow(dt);
       mist.density = 0.016 * THREE.MathUtils.smoothstep(light.lamps, 0.1, 0.35);
       boats.forEach((boat, i) => {
         boat.position.z += move + dt * (0.7 + i * 0.15);
         if (boat.position.z > 12) boat.position.z -= RANGE;
-        boat.position.y = -0.35 + Math.sin(time * 1.1 + i * 2) * 0.22;
+        boat.position.y = Math.sin(time * 1.1 + i * 2) * 0.22;
         boat.rotation.set(Math.sin(time * 1.3 + i) * 0.05, 0, Math.sin(time * 0.9 + i * 3) * 0.09);
       });
       gulls.material.color.set('#f4f6fa').multiplyScalar(0.3 + 0.7 * Math.min(1, light.sunPower / 2));

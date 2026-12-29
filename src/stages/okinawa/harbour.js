@@ -7,7 +7,7 @@ import { hull } from './beach.js';
 import { timber, lime, coral } from './materials.js';
 import { CHUNK } from '../../config.js';
 
-const EDGE = 10.4, SEA = -0.75;
+const EDGE = 10.4, SEA = -0.42;
 const white = on('plastic', '#e8e0d0');
 const flagColors = ['#e8281c', '#1470c4', '#ffc01c', '#18a060', '#ff6aa0'];
 

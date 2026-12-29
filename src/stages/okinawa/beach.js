@@ -1,7 +1,6 @@
 import * as THREE from 'three';
-import { add, box, soft, cyl, ball, group, decal, extrude, lathe, lantern, sign } from '../../art/shapes.js';
+import { add, box, soft, cyl, ball, group, extrude, lathe, lantern, sign } from '../../art/shapes.js';
 import { on } from '../../art/surfaces.js';
-import { paint } from '../../art/canvas.js';
 import { pick, rand, chance } from '../../art/random.js';
 import { beam, loft, lump } from './build.js';
 import { sandy, coral, timber } from './materials.js';
@@ -10,49 +9,16 @@ import { CHUNK } from '../../config.js';
 const paints = ['#ff4a3c', '#ffb81c', '#12a8c4', '#ff5c98', '#26b884', '#ff7a1c'];
 
 export function shore(p, from) {
-  const rows = [];
-  for (let i = 0; i <= 16; i++) {
-    const z = i * CHUNK / 16 - CHUNK / 2, inside = Math.sin(Math.PI * i / 16);
-    rows.push(Array.from({ length: 12 }, (_, j) => {
-      const x = from + j * 1.5, slope = 0.2 - Math.max(0, x - 7.4) * 0.16;
-      return [x, slope + (j ? Math.sin(x * 1.7 + z * 0.9) * Math.cos(z * 0.6 + x) * 0.09 * inside : 0), z];
-    }));
-  }
-  loft(p, rows, sandy);
-}
-
-const reefs = [];
-const reefTexture = () => paint(1024, 1024, (c, w) => {
-  const wash = c.createLinearGradient(0, 0, w, 0);
-  wash.addColorStop(0, 'rgba(0,226,196,0)');
-  wash.addColorStop(0.16, 'rgba(0,226,196,.62)');
-  wash.addColorStop(0.5, 'rgba(0,196,204,.5)');
-  wash.addColorStop(1, 'rgba(0,150,210,0)');
-  c.fillStyle = wash;
-  c.fillRect(0, 0, w, w);
-  c.filter = 'blur(6px)';
-  for (let i = 0; i < 11; i++) {
-    const cx = rand(170, w - 170), cy = rand(170, w - 170), size = rand(50, 125);
-    c.fillStyle = 'rgba(150,255,232,.5)';
-    c.beginPath();
-    c.ellipse(cx + 20, cy + 14, size * 1.35, size, rand(0, 3), 0, 7);
-    c.fill();
-    for (let k = 0; k < 42; k++) {
-      const a = rand(0, 7), far = Math.sqrt(Math.random()) * size;
-      c.fillStyle = pick(['rgba(4,74,92,.95)', 'rgba(6,86,100,.95)', 'rgba(14,100,92,.9)', 'rgba(116,104,58,.8)', 'rgba(190,74,104,.75)', 'rgba(230,160,80,.6)']);
-      c.beginPath();
-      c.ellipse(cx + Math.cos(a) * far * 1.3, cy + Math.sin(a) * far * 0.8, rand(8, 26), rand(6, 16), rand(0, 3), 0, 7);
-      c.fill();
-    }
-  }
-});
-
-export function reef(p, x = 22.5) {
-  if (reefs.length < 3) reefs.push(reefTexture());
-  const patch = decal(p, reefs.length < 3 ? reefs.at(-1) : pick(reefs), CHUNK, CHUNK, x, -0.42, 0);
-  patch.rotation.x = -Math.PI / 2;
-  patch.renderOrder = 1;
-  Object.assign(patch.material, { polygonOffsetFactor: -6, polygonOffsetUnits: -60, roughness: 1, envMapIntensity: 0.25 });
+  const height = (x, z, inside) => 0.2 - 0.27 * Math.max(0, x - 6.5) + Math.sin(x * 1.7 + z * 0.9) * Math.cos(z * 0.6 + x) * 0.07 * inside;
+  const strip = (xs, finish, lift) => loft(p, Array.from({ length: 25 }, (_, i) => {
+    const z = i * CHUNK / 24 - CHUNK / 2, inside = Math.sin(Math.PI * i / 24);
+    return xs.map((x, j) => {
+      const at = j ? x : x + Math.sin(Math.PI * i / 6) * 0.22;
+      return [at, height(at, z, j ? inside : inside * 0.3) + lift, z];
+    });
+  }), finish);
+  strip([from, ...Array.from({ length: 11 }, (_, i) => from + 0.5 + i * 0.5)], sandy, 0);
+  strip([7.35, 7.7, 8.1, 8.6, 9.2, 10], on('okinawaWetSand', '#9c7448'), 0.02);
 }
 
 export function rocks(p, x, y, z, size, count = 6) {

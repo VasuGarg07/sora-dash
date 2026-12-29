@@ -1,15 +1,17 @@
-import { box, group, pane } from '../../art/shapes.js';
+import { box, cyl, group, pane } from '../../art/shapes.js';
 import { on } from '../../art/surfaces.js';
 import { grassTuft } from '../../flora/plants.js';
 import { layOut } from '../../flora/grammar.js';
 import { bicycle, vendingMachine } from '../tokyo/street.js';
 import { pick, rand, chance } from '../../art/random.js';
-import { bougainvillea, hibiscus, banana, jungle, shadeTree, coconutPalm, scatter, planter } from './plants.js';
+import { bougainvillea, hibiscus, banana, jungle, shadeTree, scatter, planter } from './plants.js';
 import { ryukyuHouse, villa, coralWall, gatePost } from './houses.js';
-import { shore, reef, rocks, parasol, boardRack, sabani, beachHut, toys } from './beach.js';
+import { shore, rocks, parasol, boardRack, sabani, beachHut, toys } from './beach.js';
 import { shopFront, fruitStall } from './shops.js';
 import { quay, fishingBoat, netPile, fishCrates, dryingNets, lighthouse, catchSign } from './harbour.js';
-import { sandy } from './materials.js';
+import { coconutPalm } from './palms.js';
+import { floatString } from './canopy.js';
+import { sandy, timber } from './materials.js';
 import { CHUNK } from '../../config.js';
 
 function facing(g, side, front, z) {
@@ -54,21 +56,23 @@ function guestHouses(g, side) {
 }
 
 function beach(g, side) {
-  shore(g, 5.6);
-  reef(g);
-  for (const z of [-7, 4.6]) coconutPalm(g, side * rand(6.2, 7.4), 0.05, z + rand(-1.5, 1.5));
+  shore(g, 4.95);
+  floatString(g, [6.9, 3, -12], [6.9, 3, 0], 0.4, 10);
+  floatString(g, [6.9, 3, 0], [6.9, 3, 12], 0.4, 10);
+  for (const z of [-12, 0]) cyl(g, 0.05, 0.07, 3.2, timber('#a87444'), 6.9, 1.5, z, 8);
+  for (const z of [-7, 4.6]) coconutPalm(g, side * rand(5.3, 6), 0.05, z + rand(-1.5, 1.5));
   const spots = [-9, -1.5, 7].sort(() => Math.random() - 0.5);
-  parasol(g, rand(8.6, 9.4), -0.1, spots[0]);
+  parasol(g, rand(6.7, 7), 0.08, spots[0]);
   pick([
-    () => beachHut(g, 9.3, -0.1, spots[1]),
-    () => boardRack(g, 8.2, -0.05, spots[1], -1),
-    () => sabani(g, 9.4, 0.25, spots[1], rand(0.4, 1)),
+    () => beachHut(g, 7.9, -0.05, spots[1]),
+    () => boardRack(g, 6.6, 0.1, spots[1], -0.9),
+    () => sabani(g, 8.3, 0.12, spots[1], rand(0.4, 1)),
   ])();
-  if (chance(0.6)) parasol(g, rand(8.4, 9), -0.1, spots[2]);
-  else toys(g, 7.8, 0.05, spots[2]);
-  if (chance(0.5)) rocks(g, rand(17, 22), -0.9, rand(-6, 6), 1.6, 6);
-  for (let i = 0; i < 16; i++) grassTuft(g, rand(5.5, 6.4), 0.12, rand(-11.5, 11.5));
-  hibiscus(g, 5.7, 0.4, 10, 0.5);
+  if (chance(0.6)) parasol(g, rand(6.7, 7), 0.08, spots[2]);
+  else toys(g, 6.5, 0.18, spots[2]);
+  if (chance(0.5)) rocks(g, rand(14, 20), -0.5, rand(-6, 6), 1.6, 6);
+  for (let i = 0; i < 16; i++) grassTuft(g, rand(5, 5.8), 0.19, rand(-11.5, 11.5));
+  hibiscus(g, 5.4, 0.5, 10, 0.5);
 }
 
 function villageLane(g, side) {
@@ -115,7 +119,10 @@ function shopStrip(g, side) {
 
 function harbour(g, side) {
   quay(g);
-  reef(g, 23.5);
+  for (const z of [-12, 0]) {
+    cyl(g, 0.05, 0.07, 3.2, timber('#a87444'), 9.9, 1.6, z, 8);
+    floatString(g, [9.9, 3.2, z], [9.9, 3.2, z + 12], 0.4, 11);
+  }
   const start = pick([-5.5, 5.5]);
   fishingBoat(g, 13.2, start);
   fishingBoat(g, rand(17.5, 19), -start * 0.7);
@@ -129,7 +136,7 @@ function harbour(g, side) {
 }
 
 export default [
-  { name: 'beach road', wet: 0.05, buildSide: (g, side) => (side < 0 ? guestHouses : beach)(g, side) },
-  { name: 'village lane', wet: 0.05, buildSide: villageLane },
-  { name: 'harbour', wet: 0.3, buildSide: (g, side) => (side < 0 ? shopStrip : harbour)(g, side) },
+  { name: 'beach road', wet: 0.65, buildSide: (g, side) => (side < 0 ? guestHouses : beach)(g, side) },
+  { name: 'village lane', wet: 0.6, buildSide: villageLane },
+  { name: 'harbour', wet: 0.85, buildSide: (g, side) => (side < 0 ? shopStrip : harbour)(g, side) },
 ];

@@ -2,7 +2,6 @@ import * as THREE from 'three';
 import { add, group, ball, soft } from '../../art/shapes.js';
 import { on } from '../../art/surfaces.js';
 import { rand, pick } from '../../art/random.js';
-import { palm } from '../../flora/palm.js';
 import { grow } from '../../flora/grammar.js';
 import { trace } from '../../flora/turtle.js';
 import { leafCards, clusterCards } from '../../flora/leaves.js';
@@ -49,15 +48,6 @@ export function hibiscus(p, x, y, z, size = 0.6) {
     const facing = new THREE.Vector3(rand(-0.4, 0.4) - Math.sign(x) * 0.6, rand(0.1, 0.9), rand(0.2, 1)).normalize();
     return { at: facing.clone().multiplyScalar(size * rand(0.95, 1.15)), facing, light: facing, size: rand(0.13, 0.19), tone };
   }));
-}
-
-export function coconutPalm(p, x, y, z) {
-  const tree = group(p);
-  palm(tree, x, y, z);
-  tree.traverse(({ userData: { finish } }) => {
-    if (finish?.surface === 'bark') Object.assign(finish, { color: '#d8b48c', strength: 2.6 });
-    if (finish?.surface === 'frond') Object.assign(finish, { surface: 'okinawaFrond', color: pick(['#3f9a30', '#58b43a', '#7ac84a', '#2f8636']) });
-  });
 }
 
 export function banana(p, x, y, z, height = rand(2, 2.8)) {
