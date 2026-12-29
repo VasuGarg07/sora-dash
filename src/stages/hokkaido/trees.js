@@ -1,11 +1,12 @@
 import * as THREE from 'three';
-import { add, ball, group } from '../../art/shapes.js';
-import { on, glow } from '../../art/surfaces.js';
+import { add, group } from '../../art/shapes.js';
+import { on } from '../../art/surfaces.js';
 import { rand, pick } from '../../art/random.js';
 import { grow } from '../../flora/grammar.js';
 import { trace } from '../../flora/turtle.js';
 import { leafCards, clusterCards } from '../../flora/leaves.js';
 import { timber } from './materials.js';
+import { twinkle } from './moving.js';
 
 const up = new THREE.Vector3(0, 1, 0);
 const needles = ['#1f4a40', '#2c6250', '#3d7a5c'];
@@ -51,7 +52,7 @@ export function festiveFir(p, x, y, z, height = 2.6) {
   const tree = fir(p, x, y, z, height);
   for (let i = 0; i < 46; i++) {
     const t = i / 46, r = 1.9 * (1 - t) + 0.12, a = i * 1.1;
-    ball(tree, 0.085, glow(pick(['#ffb84a', '#ffd894', '#ff7a4a']), 1.7), Math.cos(a) * r, 0.75 + t * 6, Math.sin(a) * r);
+    add(tree, new THREE.IcosahedronGeometry(0.095, 0), twinkle(pick(['#ffb84a', '#ffd894', '#ff7a4a'])), Math.cos(a) * r, 0.75 + t * 6, Math.sin(a) * r);
   }
 }
 

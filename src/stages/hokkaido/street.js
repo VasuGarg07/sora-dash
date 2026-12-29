@@ -2,6 +2,7 @@ import { box, soft, cyl, lathe, lampGlow, group, wire, sign, lantern } from '../
 import { on, glow } from '../../art/surfaces.js';
 import { darkIron, timber, planks } from './materials.js';
 import { snowCap, snowball } from './snow.js';
+import { twinkle } from './moving.js';
 import { pick } from '../../art/random.js';
 
 const flame = glow('#ffc061', 1.35);
@@ -46,7 +47,7 @@ export function bulbs(g, from, to, sag) {
   wire(g, from, to, sag, '#1c2026', 0.015);
   for (let i = 1; i < 12; i++) {
     const t = i / 12, at = from.map((v, k) => v + (to[k] - v) * t);
-    soft(g, 0.12, 0.16, 0.12, glow(pick(['#ffb648', '#ffd48a']), 1.7), at[0], at[1] - 4 * sag * t * (1 - t) - 0.1, at[2], 0.05);
+    soft(g, 0.12, 0.16, 0.12, twinkle(pick(['#ffb648', '#ffd48a'])), at[0], at[1] - 4 * sag * t * (1 - t) - 0.1, at[2], 0.05);
   }
 }
 

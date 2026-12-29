@@ -9,6 +9,7 @@ import { facing, nearEnd, gabled, litWindow, door, chimney } from './buildings.j
 import { timberLamp, hangingBoard, snowman, bulbs } from './street.js';
 import { fir, festiveFir } from './trees.js';
 import { land } from './ground.js';
+import { riding, CHAIR_GAP } from './moving.js';
 
 const bright = ['#e02838', '#1878c8', '#f0a818', '#18a080', '#e85a9c', '#6a48c8'];
 const names = ['貸スキー', '温泉', 'ロッジ白樺', 'スープカレー', '北の宿', '山小屋'];
@@ -66,12 +67,12 @@ function lodge(g, side, z, width) {
   chimney(lot, -side * wide / 4, tall + rise + 0.2, -deep * 0.55);
 }
 
-function liftChair(g, x, y, z, color) {
-  const c = group(g, x, y, z);
-  cyl(c, 0.03, 0.03, 1.7, iron, 0, -0.8, 0, 8);
-  soft(c, 0.5, 0.08, 1.4, on('plastic', color), 0.1, -1.7, 0, 0.03);
-  soft(c, 0.08, 0.6, 1.4, on('plastic', color), -0.16, -1.36, 0, 0.03);
-  snowCap(c, 0.5, 0.14, 1.3, 0.12, -1.67, 0);
+function liftChair(g, x, y, z, color, direction, rise, side) {
+  const c = group(g, x, y, z), ride = (mesh, tint) => riding(mesh, direction, rise, tint);
+  ride(cyl(c, 0.03, 0.03, 1.7, iron, 0, -0.8, 0, 8), '#3a4450');
+  ride(soft(c, 0.5, 0.08, 1.4, iron, -side * 0.1, -1.7, 0, 0.03), color);
+  ride(soft(c, 0.08, 0.6, 1.4, iron, side * 0.16, -1.36, 0, 0.03), color);
+  ride(snowCap(c, 0.42, 0.12, 1.3, -side * 0.12, -1.67, 0), '#c3d3ea');
 }
 
 function chairlift(g, side, z) {
@@ -84,7 +85,10 @@ function chairlift(g, side, z) {
   }
   for (const s of [-1, 1]) {
     wire(g, [side * 7.9, height(7.9), z + s * 1.3], [side * 26, height(26), z + s * 1.3], 0.2, darkIron, 0.035);
-    for (const x of [9.2, 13, 16.6, 22]) liftChair(g, side * (x + s * 0.6), height(x) - 0.25, z + s * 1.3, bright[Math.round(x) % 3]);
+    for (let i = 0; i < 4; i++) {
+      const x = 8 + (i + (s < 0 ? 1 : 0)) * CHAIR_GAP;
+      liftChair(g, side * x, height(x) - 0.2, z + s * 1.3, s < 0 ? '#e02838' : '#1878c8', side * s, s * 0.5, side);
+    }
   }
   const hut = group(g, side * 7.9, 0.2, z);
   for (const s of [-1, 1]) for (const dx of [-0.6, 0.9]) box(hut, 0.18, 4.7, 0.18, iron, side * dx, 2.35, s * 1.75);

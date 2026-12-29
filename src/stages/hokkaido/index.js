@@ -4,11 +4,13 @@ import { canal } from './canal.js';
 import { ski } from './ski.js';
 import { forest } from './forest.js';
 import { obstacles } from './obstacles.js';
+import { life } from './wildlife.js';
 
 export default {
   subtitle: 'HOKKAIDO SNOW RUN',
   dust: '#ffffff',
-  mood: { sun: 0.72, ambient: 0.8, sky: 0.85, lamps: 0.35, fog: '#a8c4ec', fogAmount: 0.45, fogNear: 48, fogFar: 175, lens: 0.45 },
+  mood: { sun: 0.72, ambient: 0.8, sky: 0.85, lamps: 0.35, fog: '#a8c4ec', fogAmount: 0.45, fogNear: 48, fogFar: 175, lens: 0.45, mist: { density: 0.012, height: 2.2, start: 26, clear: 1 } },
+  life,
   clouds: { low: 24, cover: 0.85 },
   weathers: [
     { odds: 5, kind: 'snow', color: '#ffffff', count: 700, mood: { overcast: 0.22 } },

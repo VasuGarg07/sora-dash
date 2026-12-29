@@ -4,6 +4,7 @@ import { on, glow } from '../../art/surfaces.js';
 import { chance } from '../../art/random.js';
 import { stone, timber, darkIron } from './materials.js';
 import { snowCap, icicles } from './snow.js';
+import { smoke } from './moving.js';
 
 export function facing(g, side, z, front) {
   const lot = group(g, side * front, 0.1, z);
@@ -68,4 +69,5 @@ export function door(g, x, w = 1.1, color = '#8a4a2c') {
 export function chimney(p, x, y, z) {
   box(p, 0.8, 1.8, 0.8, on('brick', '#d8a08c'), x, y, z);
   snowCap(p, 0.95, 0.36, 0.95, x, y + 0.9, z);
+  smoke(p, x, y + 1.25, z);
 }

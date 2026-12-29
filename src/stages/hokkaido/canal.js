@@ -39,7 +39,7 @@ function warehouse(g, side, z, width, front, shop) {
   soft(lot, width - 0.4, 0.2, 0.2, stone('#e8dccb'), 0, shop ? 4.55 : 3.6, 0.04, 0.03);
   const end = nearEnd(lot, side, width - 0.5, deep);
   for (const x of [-1.9, 0, 1.9]) archedWindow(end, x, rand(2.8, 3), 0.9, 1.3);
-  if (chance(0.6)) chimney(lot, width / 5, tall + rise + 0.4, -deep * 0.7);
+  if (chance(shop ? 0.75 : 0.35)) chimney(lot, width / 5, tall + rise + 0.4, -deep * 0.7);
 }
 
 function shopRow(g, side) {
