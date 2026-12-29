@@ -153,4 +153,4 @@ function buildSide(g, side) {
   festiveFir(g, side * 6.4, 0.2, -10, 2.6);
 }
 
-export const ski = { name: 'ski village', wet: 0.9, buildSide };
+export const ski = { name: 'ski village', buildSide };

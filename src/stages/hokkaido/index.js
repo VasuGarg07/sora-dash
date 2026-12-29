@@ -10,7 +10,6 @@ export default {
   subtitle: 'HOKKAIDO SNOW RUN',
   dust: '#ffffff',
   startTime: 0.25,
-  mirror: 16,
   sky: {
     day: {
       skyTop: '#0c4cb4', skyMid: '#3c90ec', skyLow: '#9cd4fa', horizon: '#dcf0fc', fog: '#a4c8ec', tint: '#cfe0f6',

@@ -95,4 +95,4 @@ function buildSide(g, side) {
   }
 }
 
-export const forest = { name: 'snowy forest', wet: 0.85, buildSide };
+export const forest = { name: 'snowy forest', buildSide };

@@ -63,4 +63,4 @@ function waterside(g, side) {
   pick([festiveFir, (p, x, y, z) => snowLantern(p, x, z)])(g, side * 6.4, 0.2, -9.5, 2.2);
 }
 
-export const canal = { name: 'canal', wet: 0.95, buildSide: (g, side) => (side < 0 ? shopRow : waterside)(g, side) };
+export const canal = { name: 'canal', buildSide: (g, side) => (side < 0 ? shopRow : waterside)(g, side) };
