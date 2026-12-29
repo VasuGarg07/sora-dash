@@ -8,7 +8,7 @@ export default defineConfig({
     manifest: {
       name: 'Sora Dash',
       short_name: 'Sora Dash',
-      description: 'Anime-style endless runner through Tokyo',
+      description: 'Anime-style endless runner through five Japanese cities',
       display: 'fullscreen',
       background_color: '#1d1440',
       theme_color: '#1d1440',

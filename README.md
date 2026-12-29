@@ -1,18 +1,32 @@
 # Sora Dash
 
-An anime-style endless runner through a procedurally generated Tokyo, built with Three.js and Vite.
+An anime-style endless runner through five procedurally generated Japanese cities, built with Three.js and Vite.
 
-Dodge traffic, slide under gates, collect coins and unlock new runners while the city moves from morning to night.
+Dodge traffic, slide under gates, collect coins and unlock new runners and cities while the day moves from morning to night.
 
 ## Features
 
-- Four city districts put together from rules, so the street keeps changing as you run
+- Five cities, each with its own districts, obstacles, sky and wildlife
+- Streets put together from rules, so they keep changing as you run
+- Weather that suits each city: petals, maple leaves, snow and rain, with wet roads only when it rains
 - A continuous morning, day, evening and night cycle that carries on from the menu into the run
 - Six runners, unlocked with coins you collect
 - Six power-ups: magnet, shield, super jump, double score, slow motion and fever
-- Wet-road reflections, volumetric clouds and manga-style effects
+- Volumetric clouds and fog, wave simulation, screen-space reflections and manga-style effects
 - Keyboard and touch controls
 - Installable as an app and playable offline after the first visit
+
+## Cities
+
+| City | Setting | Price |
+|---|---|---|
+| Tokyo | Neon streets and cherry blossoms | Free |
+| Okinawa | Coral sea, palms and red-roofed villages | 500 coins |
+| Hokkaido | Snowy canal town, ski village and northern lights | 1,000 coins |
+| Shirakawa | Rice terraces and thatched farmhouses | 2,000 coins |
+| Kyoto | Temple gardens, torii gates and autumn maples | 3,000 coins |
+
+Locked cities can be visited from the menu before buying them.
 
 ## Requirements
 
@@ -68,11 +82,13 @@ Installing the game as an app and playing offline only work in the production bu
 | `src/core` | Rendering, camera and input |
 | `src/flora` | Growth rules for trees and plants |
 | `src/player` | Runners and their animation |
-| `src/stages` | City stages and their districts |
+| `src/stages` | One folder per city: districts, ground, obstacles, sky and wildlife |
 | `src/ui` | Menus, score display and fonts |
-| `src/world` | Track, pacing, sky, time of day and particles |
+| `src/world` | Track, pacing, sky, weather, time of day and particles |
 
-An early Okinawa coast can be previewed at http://localhost:5173/?stage=okinawa.
+To add a city, create a folder in `src/stages` with a `city.js` (name, tagline and order) and an `index.js` (the stage itself). It appears in the menu by itself; set its price in `src/stages/index.js`.
+
+While running `npm run dev`, any city can be played without unlocking it by adding its folder name to the address, for example http://localhost:5173/?city=kyoto.
 
 ## Credits
 

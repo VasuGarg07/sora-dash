@@ -1,7 +1,7 @@
 {
   "name": "anime-city-run",
   "version": "1.0.0",
-  "description": "Anime-style endless runner through a procedural Tokyo",
+  "description": "Anime-style endless runner through five procedural Japanese cities",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
