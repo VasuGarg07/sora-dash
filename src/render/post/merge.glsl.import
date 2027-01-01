@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://csi53cbrrp1tn"
+path="res://.godot/imported/merge.glsl-459e1712873d358aabf9118ff36b939a.res"
+
+[deps]
+
+source_file="res://src/render/post/merge.glsl"
+dest_files=["res://.godot/imported/merge.glsl-459e1712873d358aabf9118ff36b939a.res"]
+
+[params]
+

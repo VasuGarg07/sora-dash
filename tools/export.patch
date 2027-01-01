@@ -1,0 +1,307 @@
+diff --git a/original/src/art/shapes.js b/copy/src/art/shapes.js
+index 55da7a5..4854c4c 100644
+--- a/original/src/art/shapes.js
++++ b/copy/src/art/shapes.js
+@@ -144,6 +144,7 @@ export function halo(p, w, h, color, x, y, z, power = 0.5) {
+   if (!halos.has(key)) halos.set(key, { color, power, material: new THREE.MeshBasicMaterial({
+     map: haloTexture, color: new THREE.Color(color).multiplyScalar(power), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+   }) });
++  halos.get(key).material.userData = { halo: power, tint: new THREE.Color(color).toArray() };
+   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), halos.get(key).material);
+   mesh.position.set(x, y, z);
+   p.add(mesh);
+@@ -169,6 +170,7 @@ export function lampGlow(p, w, h, x, y, z, power, onRoad) {
+   if (!lampLight.materials.has(power)) lampLight.materials.set(power, new THREE.MeshBasicMaterial({
+     map: haloTexture, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, color: new THREE.Color('#ffc987').multiplyScalar(power * lampLight.level),
+   }));
++  lampLight.materials.get(power).userData = { lamp: power };
+   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), lampLight.materials.get(power));
+   mesh.position.set(x, y, z);
+   if (onRoad) mesh.rotation.x = -Math.PI / 2;
+diff --git a/original/src/stages/shirakawa/districts.js b/copy/src/stages/shirakawa/districts.js
+index 1c2112f..4168d02 100644
+--- a/original/src/stages/shirakawa/districts.js
++++ b/copy/src/stages/shirakawa/districts.js
+@@ -1,9 +1,9 @@
+ import { box, soft } from '../../art/shapes.js';
+ import { on } from '../../art/surfaces.js';
+ import { leafCards } from './foliage.js';
+-import { rand, pick } from '../../art/random.js';
+-import { land, ribbon, hillFrom, bend } from './land.js';
+-import { grassy, wildflowers, ferns, tree, cedar, woods, hydrangea, sunflowers, fireflies, standing, bush, turf, overhang } from './plants.js';
++import { rand, pick, chance } from '../../art/random.js';
++import { land, ribbon, hillFrom, bend, riseFrom } from './land.js';
++import { grassy, wildflowers, ferns, tree, cedar, woods, hydrangea, sunflowers, fireflies, standing, bush, turf, overhang, forestEdge } from './plants.js';
+ import { rock } from './road.js';
+ import { gateway, fieldLantern } from './festive.js';
+ import { thatched, storehouse, watermill, carpStreamers, hut } from './houses.js';
+@@ -11,18 +11,23 @@ import { scarecrow, egret, torii, smallShrine, stoneLantern, jizo, redBridge, wo
+ import { platform, railway, train, railCrossing } from './station.js';
+ 
+ const bank = on('shirakawaMeadow', '#e4f0c4');
+-const riceTones = ['#7cb648', '#94c654', '#68a03c'];
++const riceTones = ['#548c34', '#6ca43e', '#8cc04c', '#aed060'];
+ 
+ function paddy(g, side, from, to, base, level, index) {
+-  ribbon(g, side, bank, [...(index ? [] : [[from - 1.15, 0.055]]), [from, index ? base - 0.05 : 0.055], [from + 0.3, level + 0.13], [from + 0.6, level + 0.13], [from + 0.85, level - 0.05]], index);
++  ribbon(g, side, bank, [...(index ? [] : [[from - 1.15, 0.055]]), [from, index ? base - 0.05 : 0.055], [from + 0.2, level + 0.06], [from + 0.38, level + 0.17], [from + 0.62, level + 0.18], [from + 0.84, level + 0.08], [from + 1.05, level - 0.06]], index);
+   ribbon(g, side, on('shirakawaPaddy'), [[from + 0.75, level], [to + 0.7, level]], index);
+   if (level) for (const end of [-1, 1]) box(g, to - from, level - 0.04, 0.1, bank, side * ((from + to) / 2 + 0.6 + bend(12, index)), level / 2 - 0.03, end * 11.94);
+   const rice = [], tufts = [];
+-  for (let d = from + (index ? 1.7 : 3.4); d < to + 0.1; d += 1.15) for (let z = -11.75; z < 12; z += 0.5) for (let k = 0; k < 1; k++)
+-    rice.push(standing(side * (d + bend(z, index) + rand(-0.03, 0.03)), level, z + rand(-0.03, 0.03), rand(0.15, 0.21), pick(riceTones)));
+-  for (let i = 0; i < 190; i++) {
+-    const z = rand(-12, 12), in_ = rand(0, 0.62);
+-    tufts.push(standing(side * (from + in_ + bend(z, index)), base + (level + 0.12 - base) * Math.min(1, in_ / 0.3), z, rand(0.08, 0.17), turf()));
++  const far = index > 2 ? 1.35 : 1;
++  for (let d = from + (index ? 1.55 : 3); d < to + 0.45; d += 0.66 * far) for (let z = -11.8; z < 12; z += 0.46 * far) {
++    const lush = 0.5 + 0.3 * Math.sin(d * 0.9 + index * 2 + Math.sin(z * 0.5236) * 1.3) + 0.2 * Math.cos(z * 0.7854 + d);
++    if (chance(0.05)) continue;
++    const x = side * (d + bend(z, index) + rand(-0.08, 0.08)), at = z + rand(-0.09, 0.09), size = (0.25 + 0.15 * lush) * rand(0.82, 1.15) * (far > 1 ? 1.2 : 1);
++    for (let k = 0; k < 2; k++) rice.push({ ...standing(x + rand(-0.05, 0.05), level - 0.03, at + rand(-0.05, 0.05), size * rand(0.85, 1), riceTones[Math.min(3, Math.floor(lush * 3 + rand(0, 1.2)))]), shade: rand(0.75, 1.08) });
++  }
++  for (let i = 0; i < 330; i++) {
++    const z = rand(-12, 12), in_ = rand(-0.05, 0.98);
++    tufts.push(standing(side * (from + in_ + bend(z, index)), base + (level + 0.12 - base) * Math.max(0, Math.min(1, in_ / 0.35)) * (in_ > 0.7 ? 0.6 : 1), z, rand(0.1, 0.27), turf()));
+   }
+   leafCards(g, 'shirakawaRice', rice);
+   leafCards(g, 'shirakawaTurf', tufts);
+@@ -32,9 +37,13 @@ const mountainSteps = [0, 0.5, 1.1, 1.8, 2.6], valleySteps = [0, 0, 0, 0.3, 0.6,
+ 
+ function terraces(g, side, variant) {
+   const steps = side < 0 ? mountainSteps : valleySteps, deep = side < 0 ? 6.4 : 7.4;
+-  land(g, side, '#ffffff', 6.5 + steps.length * deep);
++  const edge = 6.5 + steps.length * deep;
++  riseFrom({ from: edge, level: steps.at(-1) + 0.1 });
++  land(g, side, '#ffffff', edge);
++  forestEdge(g, side, edge);
+   steps.forEach((level, i) => paddy(g, side, 6.5 + i * deep, 6.5 + (i + 1) * deep, i ? steps[i - 1] : 0, level, i));
+-  woods(g, side, 6.5 + steps.length * deep + 2.5);
++  woods(g, side, edge + 8);
++  riseFrom();
+   const second = 6.5 + deep + 0.7;
+   scarecrow(g, side * 9.6, 0.1, rand(-8, 6));
+   if (variant === 0 && side > 0) {
+diff --git a/original/src/stages/shirakawa/land.js b/copy/src/stages/shirakawa/land.js
+index 2cc372e..e356e96 100644
+--- a/original/src/stages/shirakawa/land.js
++++ b/copy/src/stages/shirakawa/land.js
+@@ -6,7 +6,14 @@ import { CHUNK } from '../../config.js';
+ const { smoothstep } = THREE.MathUtils;
+ export const hillFrom = (side) => (side < 0 ? 24 : 38);
+ 
++let edge;
++export const riseFrom = (next) => (edge = next);
++
+ export function landHeight(side, d, z) {
++  if (edge) {
++    const climb = smoothstep(d, edge.from, edge.from + 50);
++    return edge.level + climb * 26 * (1 + 0.16 * Math.sin(d * 0.3) * Math.cos(Math.PI * z / CHUNK) ** 2) + smoothstep(d, edge.from, edge.from + 6) * 0.35 * Math.sin(z * Math.PI / 6 + d * 0.5);
++  }
+   const hill = smoothstep(d, hillFrom(side), hillFrom(side) + 44) * 25;
+   return hill * (1 + 0.16 * Math.sin(d * 0.3) * Math.cos(Math.PI * z / CHUNK) ** 2);
+ }
+@@ -30,6 +37,7 @@ function sheet(g, side, finish, columns, rows, place) {
+ const lush = new THREE.Color('#56783c'), dry = new THREE.Color('#e8e08c'), shade = new THREE.Color();
+ export function land(g, side, tone = '#ffffff', from = 5) {
+   const { geometry } = sheet(g, side, on('shirakawaMeadow'), 44, 24, (i, z) => {
++    if (from > 5 && i === 0) return [from - 1.4, (edge?.level ?? 0) - 0.5];
+     const d = from + (95 - from) * (i / 44) ** 1.5;
+     return [d, landHeight(side, d, z) + 0.06];
+   });
+@@ -43,7 +51,7 @@ export function land(g, side, tone = '#ffffff', from = 5) {
+   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+ }
+ 
+-export const bend = (z, level) => 0.55 * Math.sin(z / CHUNK * Math.PI * 2 + level * 1.7);
++export const bend = (z, level) => 0.55 * Math.sin(z / CHUNK * Math.PI * 2 + level * 1.7) + 0.16 * Math.sin(z / CHUNK * Math.PI * 6 + level * 2.9);
+ 
+ export function ribbon(g, side, finish, profile, level = 0) {
+   for (let i = 1; i < profile.length; i++)
+diff --git a/original/src/stages/shirakawa/plants.js b/copy/src/stages/shirakawa/plants.js
+index 086a972..e56d5cb 100644
+--- a/original/src/stages/shirakawa/plants.js
++++ b/copy/src/stages/shirakawa/plants.js
+@@ -98,12 +98,37 @@ export function pollen(g) {
+   leafCards(g, 'shirakawaPollen', Array.from({ length: 46 }, () => ({ at: new THREE.Vector3(rand(-8, 8), rand(0.5, 4.6), rand(-12, 12)), facing, light: new THREE.Vector3().randomDirection(), size: rand(0.025, 0.06), tone: '#ffd98a', upright: true })));
+ }
+ 
++export function roundTree(g, x, y, z, size) {
++  const lift = size * rand(0.42, 0.6), lean = rand(-0.3, 0.3);
++  const at = (dx, dy, dz) => new THREE.Vector3(x + dx, y + dy, z + dz), bark = on('bark', '#a08468');
++  limb(g, { from: at(0, -0.4, 0), to: at(lean, lift + size * 0.5, 0), start: size * 0.085, end: size * 0.055 }, bark);
++  for (const turn of [0.6, 2.7, 4.8]) limb(g, { from: at(lean * 0.7, lift * 0.8, 0), to: at(Math.cos(turn) * size * 0.55, lift + size * 0.9, Math.sin(turn) * size * 0.55), start: size * 0.045, end: size * 0.02 }, bark);
++  crown(g, x, y + lift, z, size, pick(forestTones), { tall: rand(0.8, 1.5) });
++}
++
++export function forestEdge(g, side, from) {
++  const place = (d, z) => [side * d, landHeight(side, d, z), z];
++  grassy(g, side, [from - 0.5, from + 5], 300, [0.28, 0.6]);
++  grassy(g, side, [from + 3, from + 12], 260, [0.4, 0.85]);
++  wildflowers(g, side, [from + 0.4, from + 6], 12);
++  ferns(g, side, [from + 4, from + 14], 130);
++  for (let i = 0; i < 20; i++) {
++    const k = i / 19, d = from + 1.2 + k * 9 + rand(-0.8, 0.8);
++    const [x, y, z] = place(d, rand(-11.6, 11.6));
++    bush(g, x, y - 0.1, z, 0.45 + k * 1.1 + rand(-0.15, 0.3), pick(forestTones), 'shirakawaFoliage', 46);
++  }
++  for (let i = 0; i < 6; i++) {
++    const [x, y, z] = place(from + rand(3.5, 8), -10 + i * 4 + rand(-1.4, 1.4));
++    roundTree(g, x, y, z, rand(1, 1.9));
++  }
++}
++
+ export function woods(g, side, from, rows = 6) {
+   for (let row = 0; row < rows; row++)
+     for (let i = 0; i < 6; i++) {
+       const d = from + row * 5.2 + rand(-1.6, 1.6), z = -12 + (i + rand(0.1, 0.9)) * 4, y = landHeight(side, d, z) - 0.4;
+       if (chance(0.38)) cedar(g, side * d, y, z, rand(8, 14), 130, 0.04);
+-      else crown(g, side * d, y, z, rand(2.3, 3.7), pick(forestTones), { tall: rand(0.8, 1.5) });
++      else roundTree(g, side * d, y, z, rand(2.3, 3.7));
+     }
+ }
+ 
+diff --git a/original/src/stages/kyoto/materials.js b/copy/src/stages/kyoto/materials.js
+index 97e239e..3698093 100644
+--- a/original/src/stages/kyoto/materials.js
++++ b/copy/src/stages/kyoto/materials.js
+@@ -30,7 +30,10 @@ covered('kyotoTile', (c, w, h) => paints.speckle(c, w, h, '#d8d8dc', ['#f4f4f8',
+ covered('kyotoRed', paints.paintLacquer, 1.6, { roughness: 0.4 });
+ addSurface('kyotoMaple', { material: moving('kyotoMaple', leafMaterial(paints.paintMaple), breeze) });
+ addSurface('kyotoGinkgo', { material: moving('kyotoGinkgo', leafMaterial(paints.paintGinkgo), breeze) });
+-addSurface('kyotoSpray', { material: moving('kyotoSpray', leafMaterial(paints.paintBambooSpray), breeze) });
++const spray = leafMaterial(paints.paintBambooSpray);
++spray.map = paint(1024, 1024, paints.paintBambooSpray);
++spray.alphaTest = 0.35;
++addSurface('kyotoSpray', { material: moving('kyotoSpray', spray, breeze) });
+ const litter = leafMaterial(paints.paintLitter);
+ Object.assign(litter, { polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+ addSurface('kyotoLitter', { material: litter, gain: 1 });
+diff --git a/original/src/stages/kyoto/paints.js b/copy/src/stages/kyoto/paints.js
+index 36231e2..a643576 100644
+--- a/original/src/stages/kyoto/paints.js
++++ b/copy/src/stages/kyoto/paints.js
+@@ -115,14 +115,18 @@ export function paintTwigs(c, w, h) {
+ 
+ export function paintCulm(c, w, h) {
+   const across = c.createLinearGradient(0, 0, w, 0);
+-  ['#c2d08a', '#f2f4c0', '#a9bc70', '#d8e09c', '#c2d08a'].forEach((tone, i) => across.addColorStop(i / 4, tone));
++  ['#8c9c60', '#d4dca0', '#7c8e50', '#b4c480', '#8c9c60'].forEach((tone, i) => across.addColorStop(i / 4, tone));
+   c.fillStyle = across;
+   c.fillRect(0, 0, w, h);
++  for (let i = 0; i < 90; i++) {
++    c.fillStyle = pick(['rgba(50,70,30,.14)', 'rgba(244,244,200,.16)', 'rgba(150,120,60,.14)']);
++    c.fillRect(rand(0, w), rand(-60, h), rand(1, 4), rand(30, 200));
++  }
+   for (let y = 0; y < h; y += h / 14) {
+-    c.fillStyle = 'rgba(255,255,236,.85)';
+-    c.fillRect(0, y - 6, w, 5);
+-    c.fillStyle = 'rgba(38,52,20,.85)';
+-    c.fillRect(0, y - 1, w, 3);
++    const shade = c.createLinearGradient(0, y - 20, 0, y + 22);
++    [[0, 'rgba(240,244,220,0)'], [0.4, 'rgba(240,244,220,.55)'], [0.47, 'rgba(36,46,20,.95)'], [0.53, 'rgba(36,46,20,.9)'], [0.6, 'rgba(60,76,34,.4)'], [1, 'rgba(60,76,34,0)']].forEach(([at, tone]) => shade.addColorStop(at, tone));
++    c.fillStyle = shade;
++    c.fillRect(0, y - 20, w, 42);
+   }
+ }
+ 
+@@ -179,15 +183,42 @@ export const paintLitter = spray(mapleLeaf, 13, 15, 25, 0.42);
+ 
+ export function paintBambooSpray(c, w) {
+   c.clearRect(0, 0, w, w);
+-  for (let i = 0; i < 34; i++) {
++  const leaf = (x, y, long, wide, turn) => {
+     c.save();
+-    c.translate(w / 2 + rand(-w * 0.3, w * 0.3), w * rand(0.14, 0.62));
+-    c.rotate(rand(-1.1, 1.1));
+-    c.fillStyle = pick(['#ffffff', '#eef8d8', '#d8ecb8', '#b8d490']);
++    c.translate(x, y);
++    c.rotate(turn);
++    const fade = c.createLinearGradient(0, 0, 0, long), tone = pick([['#9db878', '#e4f2c4'], ['#7f9c5c', '#c8dca0'], ['#b4cc8c', '#ffffff'], ['#6c8a50', '#b0c888'], ['#c8c488', '#f0e8b0']]);
++    fade.addColorStop(0, tone[0]);
++    fade.addColorStop(0.7, tone[1]);
++    fade.addColorStop(1, tone[0]);
++    c.fillStyle = fade;
+     c.beginPath();
+-    c.ellipse(0, 40, rand(5, 8), rand(38, 56), 0, 0, 7);
++    c.moveTo(0, 0);
++    c.bezierCurveTo(wide * 1.3, long * 0.2, wide, long * 0.6, 0, long);
++    c.bezierCurveTo(-wide, long * 0.6, -wide * 1.3, long * 0.2, 0, 0);
+     c.fill();
++    c.strokeStyle = 'rgba(60,84,36,.35)';
++    c.lineWidth = 1.5;
++    c.beginPath();
++    c.moveTo(0, 4);
++    c.lineTo(0, long * 0.9);
++    c.stroke();
+     c.restore();
++  };
++  for (let k = 0; k < 7; k++) {
++    let x = w * rand(0.36, 0.64), y = w * rand(0.36, 0.62), turn = rand(-1.25, 1.25);
++    for (let n = 0; n < 11; n++) {
++      const nx = x + Math.sin(turn) * w * 0.042, ny = y - Math.cos(turn) * w * 0.034 + n * n * 0.36;
++      c.strokeStyle = '#8a9a5c';
++      c.lineWidth = 4 - n * 0.28;
++      c.beginPath();
++      c.moveTo(x, y);
++      c.lineTo(nx, ny);
++      c.stroke();
++      [x, y] = [Math.min(w * 0.94, Math.max(w * 0.06, nx)), Math.max(w * 0.05, ny)];
++      turn += Math.sign(turn) * 0.07;
++      if (n > 1) for (let m = 0; m < 3; m++) leaf(x, y, w * rand(0.09, 0.155), w * rand(0.0075, 0.012), rand(-0.85, 0.85) - Math.sin(turn) * 0.45);
++    }
+   }
+ }
+ 
+diff --git a/original/src/stages/kyoto/trees.js b/copy/src/stages/kyoto/trees.js
+index 24ac97d..5c8b4f5 100644
+--- a/original/src/stages/kyoto/trees.js
++++ b/copy/src/stages/kyoto/trees.js
+@@ -74,16 +74,16 @@ export function litter(p, x, y, z, width, length, count, color) {
+   })));
+ }
+ 
+-export function bamboo(p, side, x, z) {
++export function bamboo(p, side, x, z, sprays = 22) {
+   const height = rand(9, 13), radius = rand(0.05, 0.085), stem = group(p, side * x, 0, z);
+   stem.rotation.set(rand(-0.05, 0.05), 0, side * (Math.random() < 0.3 ? rand(0.12, 0.3) : rand(0, 0.1)));
+-  cyl(stem, radius * 0.6, radius, height, on('kyotoCulm', pick(['#8cb43c', '#a4c048', '#6e9c3a', '#b8bc50'])), 0, height / 2, 0, 7);
+-  leafCards(stem, 'kyotoSpray', Array.from({ length: 15 }, () => {
++  cyl(stem, radius * 0.6, radius, height, on('kyotoCulm', pick(['#648c38', '#7c9c40', '#4c7434', '#a09c4c'])), 0, height / 2, 0, 7);
++  leafCards(stem, 'kyotoSpray', Array.from({ length: sprays }, () => {
+     const at = height * rand(0.42, 1.02), reach = (1.05 - at / height) * 2.2 + 0.25, turn = rand(0, 6.3);
+     const facing = new THREE.Vector3(Math.cos(turn), rand(-0.2, 0.5), Math.sin(turn)).normalize();
+     return {
+       at: new THREE.Vector3(Math.cos(turn) * reach * Math.random(), at, Math.sin(turn) * reach * Math.random()), facing, upright: true,
+-      light: facing.clone().setY(1).normalize(), size: rand(0.5, 0.85), tone: pick(['#3f7a20', '#5f9a28', '#88b838', '#b4c044']), shade: rand(0.65, 1.05),
++      light: facing.clone().setY(1).normalize(), size: rand(0.6, 1.05), tone: pick(['#3c6c24', '#4c8028', '#6c9834', '#8ca040', '#345c28']), shade: rand(0.55, 0.8) + 0.4 * Math.max(0, at / height - 0.55),
+     };
+   }));
+ }
+@@ -91,5 +91,10 @@ export function bamboo(p, side, x, z) {
+ export function grove(p, side, from, count) {
+   for (let i = 0; i < count; i++) bamboo(p, side, from + 7 * Math.random() ** 1.4, rand(-12, 12));
+   for (let z = -11; z < 12; z += 2.2) bamboo(p, side, from + rand(-0.1, 0.4), z + rand(-0.6, 0.6));
+-  box(p, 0.1, 14, 24, on('kyotoThicket'), side * (from + 7.6), 7, 0);
++  for (let i = 0; i < 170; i++) {
++    const deep = 6.5 + 12.5 * (i / 170), tall = rand(10, 14), thick = rand(0.06, 0.1);
++    cyl(p, thick * 0.6, thick, tall, on('kyotoCulm', pick(['#44642c', '#547434', '#3a5828', '#6c7c3c'])), side * (from + deep + rand(-0.6, 0.6)), tall / 2, rand(-12, 12), 5).rotation.z = side * rand(-0.05, 0.14);
++  }
++  for (let i = 0; i < 34; i++) bamboo(p, side, from + rand(7, 17), rand(-12, 12), 12);
++  box(p, 0.1, 16, 24, on('kyotoThicket', '#8fa888'), side * (from + 19.4), 8, 0);
+ }
+diff --git a/original/src/stages/okinawa/sky.js b/copy/src/stages/okinawa/sky.js
+index 8f10457..f10413d 100644
+--- a/original/src/stages/okinawa/sky.js
++++ b/copy/src/stages/okinawa/sky.js
+@@ -48,10 +48,5 @@ function bridge(c, from, to) {
+ export function paintHorizon(c, width) {
+   const middle = width / 2, far = { lit: '#8cc4b8', shade: '#5c9cb0', haze: '#b4dce4' }, near = { lit: '#6cc050', shade: '#1f7850', haze: '#8cd0a8' };
+   sea(c, width);
+-  island(c, width, { from: middle + 330, to: middle + 960, tall: 52, seed: 4, ...far });
+-  island(c, width, { from: middle - 1400, to: middle - 60, tall: 118, seed: 12, ...far });
+   bridge(c, middle + 40, middle + 372);
+-  island(c, width, { from: middle + 352, to: middle + 620, tall: 44, seed: 21, ...near });
+-  island(c, width, { from: middle + 740, to: middle + 860, tall: 24, seed: 33, ...near });
+-  island(c, width, { from: middle - 1400, to: middle + 70, tall: 84, seed: 27, ...near });
+ }

@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/game/game.gd" id="1"]
+[ext_resource type="Script" path="res://src/game/chase_camera.gd" id="2"]
+[ext_resource type="Script" path="res://src/game/hero.gd" id="3"]
+[ext_resource type="Script" path="res://src/game/track.gd" id="4"]
+[ext_resource type="Script" path="res://src/world/weather.gd" id="5"]
+[ext_resource type="Script" path="res://src/world/effects.gd" id="6"]
+[ext_resource type="Script" path="res://src/world/particles.gd" id="7"]
+[ext_resource type="Script" path="res://src/game/game_round.gd" id="8"]
+[ext_resource type="Script" path="res://src/game/title_menu.gd" id="9"]
+[ext_resource type="Script" path="res://src/game/controls.gd" id="10"]
+[ext_resource type="Script" path="res://src/game/loader.gd" id="11"]
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Camera" type="Camera3D" parent="."]
+current = true
+script = ExtResource("2")
+
+[node name="Hero" type="Node3D" parent="."]
+script = ExtResource("3")
+
+[node name="Track" type="Node3D" parent="."]
+script = ExtResource("4")
+
+[node name="Weather" type="Node3D" parent="."]
+script = ExtResource("5")
+
+[node name="Effects" type="Node" parent="."]
+script = ExtResource("6")
+
+[node name="Particles" type="MultiMeshInstance3D" parent="."]
+script = ExtResource("7")
+
+[node name="Run" type="Node" parent="."]
+script = ExtResource("8")
+
+[node name="Menu" type="Node" parent="."]
+script = ExtResource("9")
+
+[node name="Controls" type="Node" parent="."]
+script = ExtResource("10")
+
+[node name="Loader" type="Node" parent="."]
+script = ExtResource("11")
